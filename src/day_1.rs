@@ -85,12 +85,12 @@ mod tests {
 
     // Day 1, part 1, example 1
     #[test]
-    fn day1_pt1_ex1() {
+    fn pt1_ex1() {
         assert_eq!(solve(INPUT, PART_1_ORDERING).unwrap(), 186276);
     }
 
     #[test]
-    fn day1_pt2_ex1() {
+    fn pt2_ex1() {
         assert_eq!(solve(INPUT, PART_2_ORDERING).unwrap(), 193050);
     }
 }
