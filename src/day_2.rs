@@ -50,9 +50,8 @@ where
         .collect::<Result<Vec<usize>, anyhow::Error>>()?;
 
     // If an ordering was supplied, reorder the indices. Otherwise, do nothing.
-    match ordering {
-        Some(ord) => color_indices.sort_by(ord),
-        None => {}
+    if let Some(ord) = ordering {
+        color_indices.sort_by(ord)
     }
 
     // We're going to do something a little strange...
