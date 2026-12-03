@@ -1,9 +1,16 @@
+use crate::errors::InvalidPartError;
 use anyhow::Context;
 use std::cmp::Ordering;
 use std::collections::HashMap;
 use std::fs;
 
 type Count = (u32, i32);
+
+// Sort in descending/ascending order for parts 1/2
+const PART_1_ORDERING: fn(&Count, &Count) -> Ordering =
+    |(_, c1): &Count, (_, c2): &Count| c2.cmp(c1);
+const PART_2_ORDERING: fn(&Count, &Count) -> Ordering =
+    |(_, c1): &Count, (_, c2): &Count| c1.cmp(c2);
 
 #[allow(unused)]
 pub fn run() -> anyhow::Result<()> {
@@ -47,4 +54,43 @@ where
     }
 
     Ok(id_acc)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+
+    const INPUT: &str = "57
+57
+55
+57
+76
+78
+57
+45
+43
+78
+43
+76
+43
+78
+57
+45
+57
+76
+43
+43
+76";
+
+    // Day 1, part 1, example 1
+    #[test]
+    fn day1_pt1_ex1() {
+        assert_eq!(solve(INPUT, PART_1_ORDERING).unwrap(), 186276);
+    }
+
+    #[test]
+    fn day1_pt2_ex1() {
+        assert_eq!(solve(INPUT, PART_2_ORDERING).unwrap(), 193050);
+    }
 }
