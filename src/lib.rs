@@ -3,12 +3,14 @@ use errors::InvalidDayError;
 
 mod day_1;
 mod day_2;
+mod day_3;
 mod errors;
 
 pub fn run(config: Config) -> anyhow::Result<()> {
     match config.day {
         1 => day_1::run(config.part),
         2 => day_2::run(config.part),
+        3 => day_3::run(config.part),
         _ => Err(InvalidDayError).context(format!(
             "Received day {}, which has not been implemented.",
             config.day
