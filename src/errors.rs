@@ -12,7 +12,6 @@ impl Display for InvalidDayError {
 
 impl Error for InvalidDayError {}
 
-
 #[derive(Debug, Clone)]
 pub struct InvalidPartError;
 

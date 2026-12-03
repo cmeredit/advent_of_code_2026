@@ -22,7 +22,8 @@ pub fn run(part: u8) -> anyhow::Result<()> {
         1 => solve(&input[..], PART_1_ORDERING),
         2 => solve(&input[..], PART_2_ORDERING),
         _ => Err(InvalidPartError).context(format!("Invalid part: {}", part)),
-    }.map(|result| {
+    }
+    .map(|result| {
         // Consume the computed value here.
         println!("Result: {}", result);
     })
@@ -59,7 +60,6 @@ where
 #[cfg(test)]
 mod tests {
     use super::*;
-
 
     const INPUT: &str = "57
 57

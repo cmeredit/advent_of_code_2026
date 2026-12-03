@@ -1,9 +1,9 @@
 use anyhow::Context;
 use errors::InvalidDayError;
 
-mod errors;
 mod day_1;
 mod day_2;
+mod errors;
 
 pub fn run(day: u8, part: u8) -> anyhow::Result<()> {
     match day {
@@ -15,4 +15,3 @@ pub fn run(day: u8, part: u8) -> anyhow::Result<()> {
         )),
     }
 }
-
