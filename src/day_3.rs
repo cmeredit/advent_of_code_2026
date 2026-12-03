@@ -10,8 +10,8 @@ pub fn run(part: u8) -> anyhow::Result<()> {
         .context("Failed to open input.txt for current day")?;
 
     match part {
-        1 => solve(&input[..]),
-        2 => solve(&input[..]),
+        1 => solve(&input[..], false),
+        2 => solve(&input[..], true),
         _ => Err(InvalidPartError).context(format!("Invalid part: {}", part)),
     }
     .map(|result| {
@@ -84,7 +84,10 @@ fn is_tree(input: &str, row: usize, col: usize, num_cols: usize) -> anyhow::Resu
 //         (r+s+t, c-s+t)
 //
 // This is guaranteed to be a square. All sides have length sqrt(t^2 + s^2)
-fn solve(input: &str) -> anyhow::Result<u32> {
+// Rotated squares have s, t > 0. For grid-aligned squares, take s=0, t>0.
+// We can modify our original algorithm by always counting grid-aligned squares, but
+// allow for rotated squares as well.
+fn solve(input: &str, count_rotated_squares: bool) -> anyhow::Result<u32> {
     let num_rows = input.bytes().filter(|b| *b == b'\n').count() + 1;
     let num_cols = input.split_whitespace().next().unwrap().len();
 
@@ -128,7 +131,7 @@ mod tests {
     fn pt1_ex_one_square() {
         let examples = get_examples("resources/day_3/test_one_square.txt");
         for example in examples {
-            assert_eq!(solve(&example[..]).unwrap(), 1);
+            assert_eq!(solve(&example[..], false).unwrap(), 1);
         }
     }
 
@@ -136,7 +139,7 @@ mod tests {
     fn pt1_ex_two_squares() {
         let examples = get_examples("resources/day_3/test_two_squares.txt");
         for example in examples {
-            assert_eq!(solve(&example[..]).unwrap(), 2);
+            assert_eq!(solve(&example[..], false).unwrap(), 2);
         }
     }
 
@@ -147,7 +150,7 @@ mod tests {
 #.#.#
 .....
 #.#.#";
-        assert_eq!(solve(&example[..]).unwrap(), 5);
+        assert_eq!(solve(&example[..], false).unwrap(), 5);
     }
 
     #[test]
@@ -157,6 +160,6 @@ mod tests {
 #####
 #####
 #####";
-        assert_eq!(solve(&example[..]).unwrap(), 30);
+        assert_eq!(solve(&example[..], false).unwrap(), 30);
     }
 }
