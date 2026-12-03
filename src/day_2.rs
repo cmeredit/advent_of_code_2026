@@ -1,6 +1,16 @@
 use anyhow::Context;
 use std::cmp::Ordering;
 use std::fs;
+// For the sake of part 2, we re-order the program.
+// The first position is r
+// If at position x, the next best position y is the greatest position not exceeding x.
+// In other words, put all the "r"s in front, and sort the rest in descending order.
+const SPECIAL_ORDER: fn(&usize, &usize) -> Ordering = |x, x1| match (x, x1) {
+    (0, _) => Ordering::Less,
+    (_, 0) => Ordering::Greater,
+    _ => x1.cmp(x),
+};
+
 
 #[allow(unused)]
 pub fn run(part: u8) -> anyhow::Result<()> {
