@@ -30,7 +30,7 @@ mod tests {
     fn get_examples(filename: &str) -> Vec<String> {
         let examples = fs::read_to_string(filename).unwrap();
 
-        examples.split(";").map(|str| {str.to_string()}).collect()
+        examples.split(";\n").map(|str| str.to_string()).collect()
     }
 
     #[test]
