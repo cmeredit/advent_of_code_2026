@@ -13,17 +13,17 @@ const PART_2_ORDERING: fn(&Count, &Count) -> Ordering =
     |(_, c1): &Count, (_, c2): &Count| c1.cmp(c2);
 
 #[allow(unused)]
-pub fn run() -> anyhow::Result<()> {
+pub fn run(part: u8) -> anyhow::Result<()> {
     // Grab the input as a string
     let input = fs::read_to_string("resources/day_1/input.txt")
         .context("Failed to open input.txt for current day")?;
 
-    // Sort in descending/ascending order for parts 1/2
-    let part_1_ordering = |(_, c1): &Count, (_, c2): &Count| c2.cmp(c1);
-    let part_2_ordering = |(_, c1): &Count, (_, c2): &Count| c1.cmp(c2);
-
-    // Consume the result here
-    solve(&input[..], part_2_ordering).map(|result| {
+    match part {
+        1 => solve(&input[..], PART_1_ORDERING),
+        2 => solve(&input[..], PART_2_ORDERING),
+        _ => Err(InvalidPartError).context(format!("Invalid part: {}", part)),
+    }.map(|result| {
+        // Consume the computed value here.
         println!("Result: {}", result);
     })
 }
