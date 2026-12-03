@@ -1,15 +1,12 @@
+use anyhow::Context;
 use std::collections::HashMap;
 use std::fs;
 
-fn main() {
+#[allow(unused)]
+pub fn run() -> anyhow::Result<()> {
     // Grab the input as a string
-    let input = match fs::read_to_string("resources/day_1/input.txt") {
-        Ok(str) => str,
-        Err(e) => {
-            eprintln!("Couldn't read input file. Error: {}", e);
-            return;
-        }
-    };
+    let input = fs::read_to_string("resources/day_1/input.txt")
+        .context("Failed to open input.txt for current day")?;
 
     // Count the IDs
     let mut counts = HashMap::new();
@@ -35,4 +32,6 @@ fn main() {
 
     // Report the results.
     println!("Product: {}", id_acc);
+
+    Ok(())
 }
