@@ -1,6 +1,8 @@
 use anyhow::Context;
 use std::cmp::Ordering;
 use std::fs;
+use crate::errors::InvalidPartError;
+
 // For the sake of part 2, we re-order the program.
 // The first position is r
 // If at position x, the next best position y is the greatest position not exceeding x.
@@ -36,7 +38,10 @@ fn solve(input: &str) -> anyhow::Result<usize> {
             "roygbv"
                 .bytes()
                 .position(|mapping_byte| mapping_byte == input_byte)
-                .context(format!("Input byte not part of roygbv. Input byte: {}", input_byte))
+                .context(format!(
+                    "Input byte not part of roygbv. Input byte: {}",
+                    input_byte
+                ))
         })
         .collect::<Result<Vec<usize>, anyhow::Error>>()?;
 
