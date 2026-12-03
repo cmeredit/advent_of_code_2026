@@ -8,6 +8,16 @@ pub fn run() -> anyhow::Result<()> {
     let input = fs::read_to_string("resources/day_2/input.txt")
         .context("Failed to open input.txt for current day")?;
 
+    solve(&input[..])
+        .map(|result| {
+            // Consume the computed value here.
+            println!("Result: {}", result);
+        })
+}
+
+
+fn solve(input: &str) -> anyhow::Result<usize> {
+
     // Our input, but remapped to color index.
     let mut color_indices: Vec<usize> = input
         .bytes()
@@ -16,9 +26,9 @@ pub fn run() -> anyhow::Result<()> {
             "roygbv"
                 .bytes()
                 .position(|mapping_byte| mapping_byte == input_byte)
-                .unwrap()
+                .context(format!("Input byte not part of roygbv. Input byte: {}", input_byte))
         })
-        .collect();
+        .collect::<Result<Vec<usize>, anyhow::Error>>()?;
 
     // For the sake of part 2, we re-order the program.
     // The first position is r
@@ -42,10 +52,10 @@ pub fn run() -> anyhow::Result<()> {
         .count()
         // ... And we need to check whether the very first move is a reversal.
         + if *color_indices.first().unwrap() == 0 {
-            1
-        } else {
-            0
-        };
+        1
+    } else {
+        0
+    };
     // As for the last index... We just add it to the result! E.g., if we end up on v, then
     // that's 5 further steps!
     let last_index = color_indices.last().unwrap();
@@ -54,5 +64,5 @@ pub fn run() -> anyhow::Result<()> {
 
     println!("Total distance: {}", num_reversals * 6 + last_index);
 
-    Ok(())
+    Ok(num_reversals * 6 + last_index)
 }
