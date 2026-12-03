@@ -39,7 +39,7 @@ fn solve(input: &str) -> anyhow::Result<usize> {
         (_, 0) => Ordering::Greater,
         _ => x1.cmp(x),
     });
-    println!("{:?}", color_indices);
+    // println!("{:?}", color_indices);
 
     // We're going to do something a little strange...
     // Instead of repeatedly adding offsets and trying to worry about modular math,
