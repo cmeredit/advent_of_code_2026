@@ -1,7 +1,7 @@
+use crate::errors::InvalidPartError;
 use anyhow::Context;
 use std::cmp::Ordering;
 use std::fs;
-use crate::errors::InvalidPartError;
 
 // For the sake of part 2, we re-order the program.
 // The first position is r
@@ -13,7 +13,6 @@ const SPECIAL_ORDER: fn(&usize, &usize) -> Ordering = |x, x1| match (x, x1) {
     _ => x1.cmp(x),
 };
 
-
 #[allow(unused)]
 pub fn run(part: u8) -> anyhow::Result<()> {
     // Grab the input as a string
@@ -24,11 +23,11 @@ pub fn run(part: u8) -> anyhow::Result<()> {
         1 => solve::<fn(&usize, &usize) -> Ordering>(&input[..], None),
         2 => solve(&input[..], Some(SPECIAL_ORDER)),
         _ => Err(InvalidPartError).context(format!("Invalid part: {}", part)),
-    }.map(|result| {
+    }
+    .map(|result| {
         // Consume the computed value here.
         println!("Result: {}", result);
     })
-
 }
 
 fn solve<F>(input: &str, ordering: Option<F>) -> anyhow::Result<usize>
@@ -52,7 +51,7 @@ where
 
     // If an ordering was supplied, reorder the indices. Otherwise, do nothing.
     match ordering {
-        Some(ord) => {color_indices.sort_by(ord)}
+        Some(ord) => color_indices.sort_by(ord),
         None => {}
     }
 
