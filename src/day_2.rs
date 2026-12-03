@@ -74,10 +74,7 @@ where
     // As for the last index... We just add it to the result! E.g., if we end up on v, then
     // that's 5 further steps!
     let last_index = color_indices.last().unwrap();
-    println!("Number of reversals: {}", num_reversals);
-    println!("Last index: {}", last_index);
+    let total_distance = num_reversals * 6 + last_index;
 
-    println!("Total distance: {}", num_reversals * 6 + last_index);
-
-    Ok(num_reversals * 6 + last_index)
+    Ok(total_distance)
 }
