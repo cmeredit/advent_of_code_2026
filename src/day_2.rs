@@ -20,16 +20,21 @@ pub fn run(part: u8) -> anyhow::Result<()> {
     let input = fs::read_to_string("resources/day_2/input.txt")
         .context("Failed to open input.txt for current day")?;
 
-    solve(&input[..])
-        .map(|result| {
-            // Consume the computed value here.
-            println!("Result: {}", result);
-        })
+    match part {
+        1 => solve::<fn(&usize, &usize) -> Ordering>(&input[..], None),
+        2 => solve(&input[..], Some(SPECIAL_ORDER)),
+        _ => Err(InvalidPartError).context(format!("Invalid part: {}", part)),
+    }.map(|result| {
+        // Consume the computed value here.
+        println!("Result: {}", result);
+    })
+
 }
 
-
-fn solve(input: &str) -> anyhow::Result<usize> {
-
+fn solve<F>(input: &str, ordering: Option<F>) -> anyhow::Result<usize>
+where
+    F: FnMut(&usize, &usize) -> Ordering,
+{
     // Our input, but remapped to color index.
     let mut color_indices: Vec<usize> = input
         .bytes()
@@ -45,16 +50,11 @@ fn solve(input: &str) -> anyhow::Result<usize> {
         })
         .collect::<Result<Vec<usize>, anyhow::Error>>()?;
 
-    // For the sake of part 2, we re-order the program.
-    // The first position is r
-    // If at position x, the next best position y is the greatest position not exceeding x.
-    // In other words, put all the "r"s in front, and sort the rest in descending order.
-    color_indices.sort_by(|x, x1| match (x, x1) {
-        (0, _) => Ordering::Less,
-        (_, 0) => Ordering::Greater,
-        _ => x1.cmp(x),
-    });
-    // println!("{:?}", color_indices);
+    // If an ordering was supplied, reorder the indices. Otherwise, do nothing.
+    match ordering {
+        Some(ord) => {color_indices.sort_by(ord)}
+        None => {}
+    }
 
     // We're going to do something a little strange...
     // Instead of repeatedly adding offsets and trying to worry about modular math,
