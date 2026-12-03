@@ -5,13 +5,34 @@ mod day_1;
 mod day_2;
 mod errors;
 
-pub fn run(day: u8, part: u8) -> anyhow::Result<()> {
-    match day {
-        1 => day_1::run(part),
-        2 => day_2::run(part),
+pub fn run(config: Config) -> anyhow::Result<()> {
+    match config.day {
+        1 => day_1::run(config.part),
+        2 => day_2::run(config.part),
         _ => Err(InvalidDayError).context(format!(
             "Received day {}, which has not been implemented.",
-            day
+            config.day
         )),
+    }
+}
+
+pub struct Config {
+    pub day: u8,
+    pub part: u8,
+}
+
+impl Config {
+    fn get_arg_u8(mut args: impl Iterator<Item = String>) -> anyhow::Result<u8> {
+        let arg = args.next().context("Missing argument")?;
+        str::parse(&arg[..]).context(format!("Could not parse u8 from arg: {}", &arg[..]))
+    }
+    pub fn build(mut args: impl Iterator<Item = String>) -> anyhow::Result<Config> {
+        // Skip first argument - usually contains program name
+        args.next();
+
+        let day = Self::get_arg_u8(&mut args)?;
+        let part = Self::get_arg_u8(&mut args)?;
+
+        Ok(Config { day, part })
     }
 }

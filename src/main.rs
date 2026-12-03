@@ -1,8 +1,13 @@
-use advent_of_code_2026::run;
-use std::process;
+use advent_of_code_2026::{Config, run};
+use std::{env, process};
 
 fn main() {
-    if let Err(e) = run(1, 2) {
+    let config = Config::build(env::args()).unwrap_or_else(|err| {
+        eprintln!("Problem parsing arguments: {err}");
+        process::exit(1);
+    });
+
+    if let Err(e) = run(config) {
         eprintln!("Application error: {e}");
         process::exit(1);
     }
