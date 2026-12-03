@@ -162,4 +162,44 @@ mod tests {
 #####";
         assert_eq!(solve(&example[..], false).unwrap(), 30);
     }
+
+
+
+    #[test]
+    fn pt2_ex_one_rotated_square() {
+        let examples = get_examples("resources/day_3/test_one_rotated_square.txt");
+        for example in examples {
+            assert_eq!(solve(&example[..], true).unwrap(), 1);
+        }
+    }
+
+    #[test]
+    fn pt2_ex_six_rotated_squares() {
+        let examples = get_examples("resources/day_3/test_six_rotated_squares.txt");
+        for example in examples {
+            assert_eq!(solve(&example[..], true).unwrap(), 6);
+        }
+    }
+
+    #[test]
+    fn pt2_ex3() {
+        let example = "#.###
+.##.#
+##.##
+.#.#.
+.##.#";
+        assert_eq!(solve(&example[..], true).unwrap(), 5);
+    }
+
+    #[test]
+    fn pt2_ex4() {
+        let example = "#######
+#######
+#######
+#######
+#######
+#######
+#######";
+        assert_eq!(solve(&example[..], true).unwrap(), 196);
+    }
 }
