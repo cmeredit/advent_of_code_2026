@@ -110,6 +110,41 @@ fn solve(input: &str, count_rotated_squares: bool) -> anyhow::Result<u32> {
                         square_counter += 1;
                     }
                 }
+
+                if count_rotated_squares {
+                    // Rotated squares:
+                    // Check all quads of the form
+                    // (i, j), (i+s, j+t), (i+t, j-s), (i+s+t, j-s+t)
+                    // with s, t > 0.
+                    // The bounds of these two depend on each other, so choose in sequence
+
+                    // Let's choose s. Our only restriction is that the corners are within the grid.
+                    //
+                    // (A) i+s < num_rows => s < num_rows - i
+                    // (B) j-s > 0 => s < j
+                    // (C), (D) - conditions involving t
+                    let max_s = min(num_rows - i, j);
+                    for s in 1..max_s {
+                        // Now that we've chosen s, we have some restrictions on t...
+                        //
+                        // (A) j+t < num_cols => t < num_cols - j.
+                        // (B) i+t < num_rows => t < num_rows - i.
+                        // (C) i+s+t < num_rows => t < num_rows - i - s.
+                        // (D) j-s+t < num_cols => t < num_cols - j + s.
+                        //
+                        // (A) => (D), so (D) can be omitted.
+                        // (C) => (B), so (B) can be omitted.
+                        let max_t = min(num_cols - j, num_rows - i - s);
+                        for t in 1..max_t {
+                            if is_tree(input, i + s, j + t, num_cols)?
+                                && is_tree(input, i + t, j - s, num_cols)?
+                                && is_tree(input, i + s + t, j - s + t, num_cols)?
+                            {
+                                square_counter += 1;
+                            }
+                        }
+                    }
+                }
             }
         }
     }
