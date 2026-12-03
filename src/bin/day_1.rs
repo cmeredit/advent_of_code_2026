@@ -23,7 +23,7 @@ fn main() {
     let mut counts: Vec<(u32, i32)> = counts.into_iter().collect();
 
     // Sort in descending/ascending order for parts 1/2
-    counts.sort_by(|(_, c1), (_, c2)| {c2.cmp(c1)});
+    counts.sort_by(|(_, c1), (_, c2)| c2.cmp(c1));
     // counts.sort_by(|(_, c1), (_, c2)| c1.cmp(c2));
 
     // Multiply the first 3 IDs
