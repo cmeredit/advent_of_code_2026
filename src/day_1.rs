@@ -1,6 +1,9 @@
 use anyhow::Context;
+use std::cmp::Ordering;
 use std::collections::HashMap;
 use std::fs;
+
+type Count = (u32, i32);
 
 #[allow(unused)]
 pub fn run() -> anyhow::Result<()> {
@@ -8,10 +11,24 @@ pub fn run() -> anyhow::Result<()> {
     let input = fs::read_to_string("resources/day_1/input.txt")
         .context("Failed to open input.txt for current day")?;
 
+    // Sort in descending/ascending order for parts 1/2
+    let part_1_ordering = |(_, c1): &Count, (_, c2): &Count| c2.cmp(c1);
+    let part_2_ordering = |(_, c1): &Count, (_, c2): &Count| c1.cmp(c2);
+
+    // Consume the result here
+    solve(&input[..], part_2_ordering).map(|result| {
+        println!("Result: {}", result);
+    })
+}
+
+fn solve<F>(input: &str, ordering: F) -> anyhow::Result<u32>
+where
+    F: FnMut(&Count, &Count) -> Ordering,
+{
     // Count the IDs
     let mut counts = HashMap::new();
     for id in input.split_whitespace() {
-        let id: u32 = str::parse(id).unwrap();
+        let id: u32 = str::parse(id).context(format!("Invalid ID string: {}", id))?;
         let count = counts.entry(id).or_insert(0);
         *count += 1;
     }
@@ -19,9 +36,8 @@ pub fn run() -> anyhow::Result<()> {
     // Get the key/value pairs in a vec so we can sort
     let mut counts: Vec<(u32, i32)> = counts.into_iter().collect();
 
-    // Sort in descending/ascending order for parts 1/2
-    counts.sort_by(|(_, c1), (_, c2)| c2.cmp(c1));
-    // counts.sort_by(|(_, c1), (_, c2)| c1.cmp(c2));
+    // Sort in prescribed order. Parts 1/2 require different sorting
+    counts.sort_by(ordering);
 
     // Multiply the first 3 IDs
     let mut id_acc: u32 = 1;
@@ -30,8 +46,5 @@ pub fn run() -> anyhow::Result<()> {
         println!("ID {}: Count {}", id, count);
     }
 
-    // Report the results.
-    println!("Product: {}", id_acc);
-
-    Ok(())
+    Ok(id_acc)
 }
