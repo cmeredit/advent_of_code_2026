@@ -82,19 +82,31 @@ mod tests {
     use super::*;
     #[test]
     fn pt1_ex1() {
-        assert_eq!(solve::<fn(&usize, &usize) -> Ordering>("obbvb", None).unwrap(), 16);
+        assert_eq!(
+            solve::<fn(&usize, &usize) -> Ordering>("obbvb", None).unwrap(),
+            16
+        );
     }
     #[test]
     fn pt1_ex2() {
-        assert_eq!(solve::<fn(&usize, &usize) -> Ordering>("roygbv", None).unwrap(), 11);
+        assert_eq!(
+            solve::<fn(&usize, &usize) -> Ordering>("roygbv", None).unwrap(),
+            11
+        );
     }
     #[test]
     fn pt1_ex3() {
-        assert_eq!(solve::<fn(&usize, &usize) -> Ordering>("vbgyor", None).unwrap(), 30);
+        assert_eq!(
+            solve::<fn(&usize, &usize) -> Ordering>("vbgyor", None).unwrap(),
+            30
+        );
     }
     #[test]
     fn pt1_ex4() {
-        assert_eq!(solve::<fn(&usize, &usize) -> Ordering>("vvvvvv", None).unwrap(), 35);
+        assert_eq!(
+            solve::<fn(&usize, &usize) -> Ordering>("vvvvvv", None).unwrap(),
+            35
+        );
     }
     #[test]
     fn pt2_ex1() {
@@ -110,6 +122,9 @@ mod tests {
     }
     #[test]
     fn pt2_ex4() {
-        assert_eq!(solve("roygbvroygbvroygbv", Some(SPECIAL_ORDER)).unwrap(), 103);
+        assert_eq!(
+            solve("roygbvroygbvroygbv", Some(SPECIAL_ORDER)).unwrap(),
+            103
+        );
     }
 }
