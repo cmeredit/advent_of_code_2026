@@ -43,8 +43,11 @@ fn is_tree(input: &str, row: usize, col: usize, num_cols: usize) -> anyhow::Resu
 //
 // Some of this can be freely chosen, but some cannot.
 //
-// Start with tree with coordinate (r1, c1)
-// Every square is of the form (r1, c1), (r1+o, c1), (r1, c1+o), (r1+o, c1+o) for some offset o.
+// Start with tree with coordinate (r, c)
+// Every (grid-aligned) square is of the form (r, c), (r+o, c), (r, c+o), (r+o, c+o) for some offset o.
+// (r  , c)--(r  , c+o)
+// |                  |
+// (r+o, c)__(r+o, c+o)
 //
 // We therefore need to check all possible offsets.
 //
@@ -54,6 +57,33 @@ fn is_tree(input: &str, row: usize, col: usize, num_cols: usize) -> anyhow::Resu
 //
 // We could also probably do this by interpreting each row as a bitvector.
 // Taking the bitwise-and of two rows indicates possible rectangles
+//
+//
+//
+//
+// Part 2!
+// Okay, looks like the offset approach was a good idea.
+// With the bitvector approach, we'd have to do some weird stuff with offsets/shifting!
+// That could still be elegant, but this is fine too.
+//
+// Anyway, start with tree with coordinate (r, c)
+// Every (possibly rotated) square is of the form
+// (r, c), (r+s, c+t), (r+t, c-s), (r+s+t, c-s+t).
+//
+//            (r, c)
+//              /\
+//             /  \
+//            /    \
+//           /      \
+// (r+t, c-s)        \
+//          \         (r+s, c+t)
+//           \       /
+//            \     /
+//             \   /
+//              \ /
+//         (r+s+t, c-s+t)
+//
+// This is guaranteed to be a square. All sides have length sqrt(t^2 + s^2)
 fn solve(input: &str) -> anyhow::Result<u32> {
     let num_rows = input.bytes().filter(|b| *b == b'\n').count() + 1;
     let num_cols = input.split_whitespace().next().unwrap().len();
