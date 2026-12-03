@@ -5,7 +5,7 @@ use std::fs;
 #[allow(unused)]
 pub fn run(part: u8) -> anyhow::Result<()> {
     // Grab the input as a string
-    let input = fs::read_to_string("resources/day_2/input.txt")
+    let input = fs::read_to_string("resources/day_3/input.txt")
         .context("Failed to open input.txt for current day")?;
 
     match part {
