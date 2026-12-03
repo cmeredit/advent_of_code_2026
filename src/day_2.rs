@@ -76,3 +76,40 @@ where
 
     Ok(total_distance)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn pt1_ex1() {
+        assert_eq!(solve::<fn(&usize, &usize) -> Ordering>("obbvb", None).unwrap(), 16);
+    }
+    #[test]
+    fn pt1_ex2() {
+        assert_eq!(solve::<fn(&usize, &usize) -> Ordering>("roygbv", None).unwrap(), 11);
+    }
+    #[test]
+    fn pt1_ex3() {
+        assert_eq!(solve::<fn(&usize, &usize) -> Ordering>("vbgyor", None).unwrap(), 30);
+    }
+    #[test]
+    fn pt1_ex4() {
+        assert_eq!(solve::<fn(&usize, &usize) -> Ordering>("vvvvvv", None).unwrap(), 35);
+    }
+    #[test]
+    fn pt2_ex1() {
+        assert_eq!(solve("rybryb", Some(SPECIAL_ORDER)).unwrap(), 32);
+    }
+    #[test]
+    fn pt2_ex2() {
+        assert_eq!(solve("vrvbvg", Some(SPECIAL_ORDER)).unwrap(), 33);
+    }
+    #[test]
+    fn pt2_ex3() {
+        assert_eq!(solve("groovyyoyo", Some(SPECIAL_ORDER)).unwrap(), 55);
+    }
+    #[test]
+    fn pt2_ex4() {
+        assert_eq!(solve("roygbvroygbvroygbv", Some(SPECIAL_ORDER)).unwrap(), 103);
+    }
+}
