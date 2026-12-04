@@ -123,7 +123,7 @@ fn solve(input: &str, count_rotated_squares: bool) -> anyhow::Result<u32> {
                     // (A) i+s < num_rows => s < num_rows - i
                     // (B) j-s > -1 => s < j+1
                     // (C), (D) - conditions involving t
-                    let max_s = min(num_rows - i, j+1);
+                    let max_s = min(num_rows - i, j + 1);
                     // println!("i: {}, j: {}, max_s: {}", i, j,  max_s);
                     for s in 1..max_s {
                         // Now that we've chosen s, we have some restrictions on t...
@@ -200,8 +200,6 @@ mod tests {
 #####";
         assert_eq!(solve(&example[..], false).unwrap(), 30);
     }
-
-
 
     #[test]
     fn pt2_ex_one_rotated_square() {
