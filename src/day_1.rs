@@ -61,39 +61,6 @@ mod tests {
     use super::*;
     use crate::io_util::tests::get_examples;
 
-    const INPUT: &str = "57
-57
-55
-57
-76
-78
-57
-45
-43
-78
-43
-76
-43
-78
-57
-45
-57
-76
-43
-43
-76";
-
-    // Day 1, part 1, example 1
-    #[test]
-    fn pt1_ex1() {
-        assert_eq!(solve(INPUT, PART_1_ORDERING).unwrap(), 186276);
-    }
-
-    #[test]
-    fn pt2_ex1() {
-        assert_eq!(solve(INPUT, PART_2_ORDERING).unwrap(), 193050);
-    }
-
     fn test_examples<F>(filename: &str, ordering: F)
     where
         F: FnMut(&Count, &Count) -> Ordering + Copy,
