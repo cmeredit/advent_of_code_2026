@@ -1,12 +1,10 @@
-use crate::{ProblemParameters, ProblemPart};
-use crate::ProblemSolution;
+use crate::{problem, ProblemPart};
 use anyhow::Context;
 use std::cmp::Ordering;
 use std::collections::HashMap;
 
 type Count = (usize, usize);
 
-pub struct Solution {}
 pub struct Parameters {
     ordering: Box<fn(&Count, &Count) -> Ordering>,
 }
@@ -48,32 +46,4 @@ fn solve(input: String, parameters: Parameters) -> anyhow::Result<usize> {
     Ok(id_acc)
 }
 
-impl ProblemParameters for Parameters {
-    fn get_day() -> u8 {
-        1
-    }
-
-    fn from_part(part: ProblemPart) -> Self {
-        from_part(part)
-    }
-}
-impl ProblemSolution<Parameters> for Solution {
-    fn solve(input: String, parameters: Parameters) -> anyhow::Result<usize> {
-        solve(input, parameters)
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::io_util::tests::test_examples;
-
-    #[test]
-    fn pt1_examples() {
-        test_examples::<Parameters, Solution>(ProblemPart::One);
-    }
-    #[test]
-    fn pt2_examples() {
-        test_examples::<Parameters, Solution>(ProblemPart::Two);
-    }
-}
+problem!(1);

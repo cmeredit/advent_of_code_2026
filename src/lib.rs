@@ -91,3 +91,48 @@ trait ProblemSolution<T: ProblemParameters> {
         })
     }
 }
+
+// Sets up the "natural" implementations of ProblemParameters, ProblemSolution, and tests
+// This way, we can just program `solve` and `from_part`, and not use all that other boilerplate
+#[macro_export]
+macro_rules! problem {
+    ($x:expr) => {
+
+        use crate::ProblemParameters;
+        use crate::ProblemSolution;
+
+        impl ProblemParameters for Parameters {
+            fn get_day() -> u8 {
+                $x
+            }
+
+            fn from_part(part: ProblemPart) -> Self {
+                from_part(part)
+            }
+        }
+        
+        pub struct Solution {}
+        
+        impl ProblemSolution<Parameters> for Solution {
+            fn solve(input: String, parameters: Parameters) -> anyhow::Result<usize> {
+                solve(input, parameters)
+            }
+        }
+
+        #[cfg(test)]
+        mod tests {
+            use super::*;
+            use crate::io_util::tests::test_examples;
+
+            #[test]
+            fn pt1_examples() {
+                test_examples::<Parameters, Solution>(ProblemPart::One);
+            }
+            #[test]
+            fn pt2_examples() {
+                test_examples::<Parameters, Solution>(ProblemPart::Two);
+            }
+        }
+
+    };
+}
