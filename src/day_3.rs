@@ -86,7 +86,7 @@ fn is_tree(input: &str, row: usize, col: usize, num_cols: usize) -> anyhow::Resu
 // Rotated squares have s, t > 0. For grid-aligned squares, take s=0, t>0.
 // We can modify our original algorithm by always counting grid-aligned squares, but
 // allow for rotated squares as well.
-fn solve(input: &str, count_rotated_squares: bool) -> anyhow::Result<u32> {
+fn solve(input: &str, count_rotated_squares: bool) -> anyhow::Result<usize> {
     let num_rows = input.bytes().filter(|b| *b == b'\n').count() + 1;
     let num_cols = input.split_whitespace().next().unwrap().len();
 
@@ -157,85 +157,22 @@ fn solve(input: &str, count_rotated_squares: bool) -> anyhow::Result<u32> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::fs;
+    use crate::io_util::tests::get_examples;
 
-    fn get_examples(filename: &str) -> Vec<String> {
-        let examples = fs::read_to_string(filename).unwrap();
-
-        examples.split(";\n").map(|str| str.to_string()).collect()
-    }
-
-    #[test]
-    fn pt1_ex_one_square() {
-        let examples = get_examples("resources/day_3/test_one_square.txt");
-        for example in examples {
-            assert_eq!(solve(&example[..], false).unwrap(), 1);
+    fn test_examples(filename: &str, count_rotated_squares: bool) {
+        let examples = get_examples(filename);
+        for (input, output) in examples {
+            assert_eq!(solve(&input[..], count_rotated_squares).unwrap(), output);
         }
     }
 
     #[test]
-    fn pt1_ex_two_squares() {
-        let examples = get_examples("resources/day_3/test_two_squares.txt");
-        for example in examples {
-            assert_eq!(solve(&example[..], false).unwrap(), 2);
-        }
+    fn pt1_examples() {
+        test_examples("resources/day_3/part 1 examples.txt", false);
     }
 
     #[test]
-    fn pt1_ex3() {
-        let example = "#.#.#
-.....
-#.#.#
-.....
-#.#.#";
-        assert_eq!(solve(&example[..], false).unwrap(), 5);
-    }
-
-    #[test]
-    fn pt1_ex4() {
-        let example = "#####
-#####
-#####
-#####
-#####";
-        assert_eq!(solve(&example[..], false).unwrap(), 30);
-    }
-
-    #[test]
-    fn pt2_ex_one_rotated_square() {
-        let examples = get_examples("resources/day_3/test_one_rotated_square.txt");
-        for example in examples {
-            assert_eq!(solve(&example[..], true).unwrap(), 1);
-        }
-    }
-
-    #[test]
-    fn pt2_ex_six_rotated_squares() {
-        let examples = get_examples("resources/day_3/test_six_rotated_squares.txt");
-        for example in examples {
-            assert_eq!(solve(&example[..], true).unwrap(), 6);
-        }
-    }
-
-    #[test]
-    fn pt2_ex3() {
-        let example = "#.###
-.##.#
-##.##
-.#.#.
-.##.#";
-        assert_eq!(solve(&example[..], true).unwrap(), 5);
-    }
-
-    #[test]
-    fn pt2_ex4() {
-        let example = "#######
-#######
-#######
-#######
-#######
-#######
-#######";
-        assert_eq!(solve(&example[..], true).unwrap(), 196);
+    fn pt2_examples() {
+        test_examples("resources/day_3/part 2 examples.txt", true);
     }
 }
