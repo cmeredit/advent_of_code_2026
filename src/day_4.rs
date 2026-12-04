@@ -1,21 +1,19 @@
-use crate::errors::InvalidPartError;
-use crate::io_util::get_input;
-use anyhow::Context;
+use crate::{ProblemPart, problem};
 
-#[allow(unused)]
-pub fn run(part: u8) -> anyhow::Result<()> {
-    // Grab the input as a string
-    let input = get_input(4)?;
+pub struct Parameters {
+    remove_newlines: bool,
+}
 
+fn from_part(part: ProblemPart) -> Parameters {
+    // Sort in descending/ascending order for parts 1/2
     match part {
-        1 => solve(&input[..], false),
-        2 => solve(&input[..], true),
-        _ => Err(InvalidPartError).context(format!("Invalid part: {}", part)),
+        ProblemPart::One => Parameters {
+            remove_newlines: false,
+        },
+        ProblemPart::Two => Parameters {
+            remove_newlines: true,
+        },
     }
-    .map(|result| {
-        // Consume the computed value here.
-        println!("Result: {}", result);
-    })
 }
 
 // Checks whether "input" can be represented with an instructions pattern of length `pattern_length`
@@ -115,8 +113,8 @@ fn get_pattern_length(input: &str) -> usize {
     panic!("A string of length n has pattern length n, or possibly less.")
 }
 
-fn solve(input: &str, remove_newlines: bool) -> anyhow::Result<usize> {
-    let result = if remove_newlines {
+fn solve(input: String, parameters: Parameters) -> anyhow::Result<usize> {
+    let result = if parameters.remove_newlines {
         let input = input.replace("\n", "");
         get_pattern_length(&input[..])
     } else {
@@ -127,25 +125,4 @@ fn solve(input: &str, remove_newlines: bool) -> anyhow::Result<usize> {
     Ok(result)
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::io_util::tests::get_examples;
-
-    fn test_examples(filename: &str, remove_newlines: bool) {
-        let examples = get_examples(filename);
-        for (input, output) in examples {
-            assert_eq!(solve(&input[..], remove_newlines).unwrap(), output);
-        }
-    }
-
-    #[test]
-    fn pt1_examples() {
-        test_examples("resources/day_4/part 1 examples.txt", false);
-    }
-
-    #[test]
-    fn pt2_examples() {
-        test_examples("resources/day_4/part 2 examples.txt", true);
-    }
-}
+problem!(4);

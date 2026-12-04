@@ -13,6 +13,7 @@ const DAYS: &[fn(ProblemPart) -> anyhow::Result<()>] = &[
     day_1::Solution::run,
     day_2::Solution::run,
     day_3::Solution::run,
+    day_4::Solution::run,
 ];
 
 pub fn run(config: Config) -> anyhow::Result<()> {
