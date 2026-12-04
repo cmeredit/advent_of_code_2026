@@ -4,9 +4,9 @@ use std::cmp::Ordering;
 use std::collections::HashMap;
 
 type Count = (usize, usize);
-
+type OrderingFunction = fn(&Count, &Count) -> Ordering;
 pub struct Parameters {
-    ordering: Box<fn(&Count, &Count) -> Ordering>,
+    ordering: Box<OrderingFunction>,
 }
 
 fn from_part(part: ProblemPart) -> Parameters {
