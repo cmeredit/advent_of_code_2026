@@ -1,6 +1,5 @@
 use crate::errors::InvalidPartError;
 use anyhow::Context;
-use std::cmp::min;
 use std::fs;
 
 #[allow(unused)]
@@ -31,12 +30,20 @@ mod tests {
     fn get_examples(filename: &str) -> Vec<(String, u32)> {
         let examples = fs::read_to_string(filename).unwrap();
 
-        examples.split(";\n").map(|str| {
-            let mut parts = str.split(":");
-            let input = parts.nth(0).expect("Example input should be valid");
-            let output: u32 = str::parse(parts.nth(1).expect("Example output should be valid")).expect("Example output should be a number");
-            (input.to_string(), output)
-        }).collect()
+        examples
+            .split(";\n")
+            .map(|str| {
+                let mut parts = str.split(":");
+                let input = parts.next().expect(
+                    &format!("Example input should be valid. Got example line: {}", str)[..],
+                );
+                let output: u32 = str::parse(parts.next().expect(
+                    &format!("Example output should be valid. Got example line: {}", str)[..],
+                ))
+                .expect("Example output should be a number");
+                (input.to_string(), output)
+            })
+            .collect()
     }
 
     fn test_examples(filename: &str) {
@@ -48,7 +55,6 @@ mod tests {
 
     #[test]
     fn pt1_examples() {
-        test_examples("part 1 examples.txt");
+        test_examples("resources/day_4/part 1 examples.txt");
     }
-
 }
