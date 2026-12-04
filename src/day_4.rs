@@ -9,8 +9,8 @@ pub fn run(part: u8) -> anyhow::Result<()> {
         .context("Failed to open input.txt for current day")?;
 
     match part {
-        1 => solve(&input[..]),
-        2 => solve(&input[..]),
+        1 => solve(&input[..], false),
+        2 => solve(&input[..], true),
         _ => Err(InvalidPartError).context(format!("Invalid part: {}", part)),
     }
     .map(|result| {
@@ -116,10 +116,14 @@ fn get_pattern_length(input: &str) -> usize {
     panic!("A string of length n has pattern length n, or possibly less.")
 }
 
-fn solve(input: &str) -> anyhow::Result<usize> {
-    let inputs = input.split("\n");
-
-    let result: usize = inputs.map(get_pattern_length).sum();
+fn solve(input: &str, remove_newlines: bool) -> anyhow::Result<usize> {
+    let result = if remove_newlines {
+        let input = input.replace("\n", "");
+        get_pattern_length(&input[..])
+    } else {
+        let inputs = input.split("\n");
+        inputs.map(get_pattern_length).sum()
+    };
 
     Ok(result)
 }
@@ -147,15 +151,34 @@ mod tests {
             .collect()
     }
 
-    fn test_examples(filename: &str) {
+    fn test_examples(filename: &str, remove_newlines: bool) {
         let examples = get_examples(filename);
         for (input, output) in examples {
-            assert_eq!(solve(&input[..]).unwrap(), output);
+            assert_eq!(solve(&input[..], remove_newlines).unwrap(), output);
         }
     }
 
     #[test]
     fn pt1_examples() {
-        test_examples("resources/day_4/part 1 examples.txt");
+        test_examples("resources/day_4/part 1 examples.txt", false);
+    }
+
+    #[test]
+    fn pt2_ex1() {
+        let input = "rro??
+?g
+?g???
+??r?????
+??g?
+??
+yy?v?o
+???v
+b?g??
+?y??v?or
+????r?o
+??
+?????
+?r??v?r";
+        assert_eq!(solve(&input[..], true).unwrap(), 16)
     }
 }
