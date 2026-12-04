@@ -1,5 +1,7 @@
-use anyhow::Context;
+use std::fmt::{Display, Formatter};
+use anyhow::{Context, bail};
 use errors::InvalidDayError;
+use crate::io_util::get_input;
 
 mod day_1;
 mod day_2;
@@ -10,7 +12,7 @@ mod io_util;
 
 pub fn run(config: Config) -> anyhow::Result<()> {
     match config.day {
-        //1 => day_1::Solution::run(config.part),
+        1 => day_1::Solution::run(config.part),
         // 2 => day_2::run(config.part),
         // 3 => day_3::run(config.part),
         // 4 => day_4::run(config.part),
@@ -64,5 +66,28 @@ impl ProblemPart {
             2 => Ok(ProblemPart::Two),
             _ => bail!("Problem part must be 1 or 2")
         }
+    }
+}
+
+trait ProblemParameters {
+    fn get_day() -> u8;
+    fn get_input() -> anyhow::Result<String> {
+        get_input(Self::get_day())
+    }
+    fn from_part(part: ProblemPart) -> Self;
+}
+
+trait ProblemSolution<T: ProblemParameters> {
+
+    fn solve(input: String, parameters: T) -> anyhow::Result<usize>;
+    fn solve_part(part: ProblemPart) -> anyhow::Result<usize> {
+        Self::solve(T::get_input()?, T::from_part(part))
+    }
+
+    fn run(part: ProblemPart) -> anyhow::Result<()> {
+        Self::solve_part(part).map(|result| {
+            // Consume the computed value here.
+            println!("Result: {}", result);
+        })
     }
 }

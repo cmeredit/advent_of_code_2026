@@ -10,6 +10,7 @@ pub fn get_input(day: u8) -> anyhow::Result<String> {
 
 #[cfg(test)]
 pub(crate) mod tests {
+    use crate::{ProblemParameters, ProblemPart, ProblemSolution};
     use std::fs;
 
     pub fn get_examples(filename: &str) -> Vec<(String, usize)> {
@@ -29,5 +30,13 @@ pub(crate) mod tests {
                 (input.to_string(), output)
             })
             .collect()
+    }
+
+    pub fn test_examples<P: ProblemParameters, S: ProblemSolution<P>>(part: ProblemPart) {
+        let filename = &format!("resources/day_{}/part {} examples.txt", P::get_day(), part);
+        let examples = get_examples(filename);
+        for (input, output) in examples {
+            assert_eq!(S::solve(input, P::from_part(part.clone())).unwrap(), output);
+        }
     }
 }
