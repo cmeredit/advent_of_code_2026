@@ -1,5 +1,4 @@
-use crate::errors::InvalidPartError;
-use crate::io_util::get_input;
+use crate::{ProblemPart, problem};
 use anyhow::Context;
 use std::cmp::Ordering;
 
@@ -13,26 +12,21 @@ const SPECIAL_ORDER: fn(&usize, &usize) -> Ordering = |x, x1| match (x, x1) {
     _ => x1.cmp(x),
 };
 
-#[allow(unused)]
-pub fn run(part: u8) -> anyhow::Result<()> {
-    // Grab the input as a string
-    let input = get_input(2)?;
-
-    match part {
-        1 => solve::<fn(&usize, &usize) -> Ordering>(&input[..], None),
-        2 => solve(&input[..], Some(SPECIAL_ORDER)),
-        _ => Err(InvalidPartError).context(format!("Invalid part: {}", part)),
-    }
-    .map(|result| {
-        // Consume the computed value here.
-        println!("Result: {}", result);
-    })
+pub struct Parameters {
+    ordering: Option<Box<fn(&usize, &usize) -> Ordering>>,
 }
 
-fn solve<F>(input: &str, ordering: Option<F>) -> anyhow::Result<usize>
-where
-    F: FnMut(&usize, &usize) -> Ordering,
-{
+fn from_part(part: ProblemPart) -> Parameters {
+    // Sort in descending/ascending order for parts 1/2
+    match part {
+        ProblemPart::One => Parameters { ordering: None },
+        ProblemPart::Two => Parameters {
+            ordering: Some(Box::new(SPECIAL_ORDER)),
+        },
+    }
+}
+
+fn solve(input: String, parameters: Parameters) -> anyhow::Result<usize> {
     // Our input, but remapped to color index.
     let mut color_indices: Vec<usize> = input
         .bytes()
@@ -49,7 +43,7 @@ where
         .collect::<Result<Vec<usize>, anyhow::Error>>()?;
 
     // If an ordering was supplied, reorder the indices. Otherwise, do nothing.
-    if let Some(ord) = ordering {
+    if let Some(ord) = parameters.ordering {
         color_indices.sort_by(ord)
     }
 
@@ -76,33 +70,4 @@ where
     Ok(total_distance)
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::io_util::tests::get_examples;
-
-    fn test_examples<F>(filename: &str, ordering: Option<F>)
-    where
-        F: FnMut(&usize, &usize) -> Ordering + Copy,
-    {
-        let examples = get_examples(filename);
-        for (input, output) in examples {
-            assert_eq!(solve(&input[..], ordering).unwrap(), output);
-        }
-    }
-
-    #[test]
-    fn pt1_examples() {
-        test_examples::<fn(&usize, &usize) -> Ordering>(
-            "resources/day_2/part 1 examples.txt",
-            None,
-        );
-    }
-    #[test]
-    fn pt2_examples() {
-        test_examples::<fn(&usize, &usize) -> Ordering>(
-            "resources/day_2/part 2 examples.txt",
-            Some(SPECIAL_ORDER),
-        );
-    }
-}
+problem!(2);
