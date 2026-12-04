@@ -9,8 +9,11 @@ mod day_4;
 mod errors;
 mod io_util;
 
-const DAYS: &[fn(ProblemPart) -> anyhow::Result<()>] =
-    &[day_1::Solution::run, day_2::Solution::run];
+const DAYS: &[fn(ProblemPart) -> anyhow::Result<()>] = &[
+    day_1::Solution::run,
+    day_2::Solution::run,
+    day_3::Solution::run,
+];
 
 pub fn run(config: Config) -> anyhow::Result<()> {
     DAYS.get(config.day - 1).context(format!(

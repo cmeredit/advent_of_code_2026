@@ -1,22 +1,21 @@
-use crate::errors::InvalidPartError;
-use crate::io_util::get_input;
+use crate::{ProblemPart, problem};
 use anyhow::Context;
 use std::cmp::min;
 
-#[allow(unused)]
-pub fn run(part: u8) -> anyhow::Result<()> {
-    // Grab the input as a string
-    let input = get_input(3)?;
+pub struct Parameters {
+    count_rotated_squares: bool,
+}
 
+fn from_part(part: ProblemPart) -> Parameters {
+    // Sort in descending/ascending order for parts 1/2
     match part {
-        1 => solve(&input[..], false),
-        2 => solve(&input[..], true),
-        _ => Err(InvalidPartError).context(format!("Invalid part: {}", part)),
+        ProblemPart::One => Parameters {
+            count_rotated_squares: false,
+        },
+        ProblemPart::Two => Parameters {
+            count_rotated_squares: true,
+        },
     }
-    .map(|result| {
-        // Consume the computed value here.
-        println!("Result: {}", result);
-    })
 }
 
 fn get_byte_index(row: usize, col: usize, num_cols: usize) -> usize {
@@ -86,7 +85,8 @@ fn is_tree(input: &str, row: usize, col: usize, num_cols: usize) -> anyhow::Resu
 // Rotated squares have s, t > 0. For grid-aligned squares, take s=0, t>0.
 // We can modify our original algorithm by always counting grid-aligned squares, but
 // allow for rotated squares as well.
-fn solve(input: &str, count_rotated_squares: bool) -> anyhow::Result<usize> {
+fn solve(input: String, parameters: Parameters) -> anyhow::Result<usize> {
+    let input = &input[..];
     let num_rows = input.bytes().filter(|b| *b == b'\n').count() + 1;
     let num_cols = input.split_whitespace().next().unwrap().len();
 
@@ -110,7 +110,7 @@ fn solve(input: &str, count_rotated_squares: bool) -> anyhow::Result<usize> {
                     }
                 }
 
-                if count_rotated_squares {
+                if parameters.count_rotated_squares {
                     // Rotated squares:
                     // Check all quads of the form
                     // (i, j), (i+s, j+t), (i+t, j-s), (i+s+t, j-s+t)
@@ -154,25 +154,4 @@ fn solve(input: &str, count_rotated_squares: bool) -> anyhow::Result<usize> {
     Ok(square_counter)
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::io_util::tests::get_examples;
-
-    fn test_examples(filename: &str, count_rotated_squares: bool) {
-        let examples = get_examples(filename);
-        for (input, output) in examples {
-            assert_eq!(solve(&input[..], count_rotated_squares).unwrap(), output);
-        }
-    }
-
-    #[test]
-    fn pt1_examples() {
-        test_examples("resources/day_3/part 1 examples.txt", false);
-    }
-
-    #[test]
-    fn pt2_examples() {
-        test_examples("resources/day_3/part 2 examples.txt", true);
-    }
-}
+problem!(3);
