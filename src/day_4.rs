@@ -130,26 +130,7 @@ fn solve(input: &str, remove_newlines: bool) -> anyhow::Result<usize> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::fs;
-
-    fn get_examples(filename: &str) -> Vec<(String, usize)> {
-        let examples = fs::read_to_string(filename).unwrap();
-
-        examples
-            .split(";\n")
-            .map(|str| {
-                let mut parts = str.split(":");
-                let input = parts.next().expect(
-                    &format!("Example input should be valid. Got example line: {}", str)[..],
-                );
-                let output: usize = str::parse(parts.next().expect(
-                    &format!("Example output should be valid. Got example line: {}", str)[..],
-                ))
-                .expect("Example output should be a number");
-                (input.to_string(), output)
-            })
-            .collect()
-    }
+    use crate::io_util::tests::get_examples;
 
     fn test_examples(filename: &str, remove_newlines: bool) {
         let examples = get_examples(filename);
@@ -164,21 +145,7 @@ mod tests {
     }
 
     #[test]
-    fn pt2_ex1() {
-        let input = "rro??
-?g
-?g???
-??r?????
-??g?
-??
-yy?v?o
-???v
-b?g??
-?y??v?or
-????r?o
-??
-?????
-?r??v?r";
-        assert_eq!(solve(&input[..], true).unwrap(), 16)
+    fn pt2_examples() {
+        test_examples("resources/day_4/part 2 examples.txt", true);
     }
 }
