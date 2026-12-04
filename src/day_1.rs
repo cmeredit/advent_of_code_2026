@@ -1,8 +1,8 @@
 use crate::errors::InvalidPartError;
+use crate::io_util::get_input;
 use anyhow::Context;
 use std::cmp::Ordering;
 use std::collections::HashMap;
-use std::fs;
 
 type Count = (u32, i32);
 
@@ -15,8 +15,7 @@ const PART_2_ORDERING: fn(&Count, &Count) -> Ordering =
 #[allow(unused)]
 pub fn run(part: u8) -> anyhow::Result<()> {
     // Grab the input as a string
-    let input = fs::read_to_string("resources/day_1/input.txt")
-        .context("Failed to open input.txt for current day")?;
+    let input = get_input(1)?;
 
     match part {
         1 => solve(&input[..], PART_1_ORDERING),

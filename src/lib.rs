@@ -6,6 +6,7 @@ mod day_2;
 mod day_3;
 mod day_4;
 mod errors;
+mod io_util;
 
 pub fn run(config: Config) -> anyhow::Result<()> {
     match config.day {

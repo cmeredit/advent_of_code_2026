@@ -1,13 +1,12 @@
 use crate::errors::InvalidPartError;
+use crate::io_util::get_input;
 use anyhow::Context;
 use std::cmp::min;
-use std::fs;
 
 #[allow(unused)]
 pub fn run(part: u8) -> anyhow::Result<()> {
     // Grab the input as a string
-    let input = fs::read_to_string("resources/day_3/input.txt")
-        .context("Failed to open input.txt for current day")?;
+    let input = get_input(3)?;
 
     match part {
         1 => solve(&input[..], false),
@@ -158,6 +157,7 @@ fn solve(input: &str, count_rotated_squares: bool) -> anyhow::Result<u32> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::fs;
 
     fn get_examples(filename: &str) -> Vec<String> {
         let examples = fs::read_to_string(filename).unwrap();

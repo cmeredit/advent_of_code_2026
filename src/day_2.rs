@@ -1,7 +1,7 @@
 use crate::errors::InvalidPartError;
+use crate::io_util::get_input;
 use anyhow::Context;
 use std::cmp::Ordering;
-use std::fs;
 
 // For the sake of part 2, we re-order the program.
 // The first position is r
@@ -16,8 +16,7 @@ const SPECIAL_ORDER: fn(&usize, &usize) -> Ordering = |x, x1| match (x, x1) {
 #[allow(unused)]
 pub fn run(part: u8) -> anyhow::Result<()> {
     // Grab the input as a string
-    let input = fs::read_to_string("resources/day_2/input.txt")
-        .context("Failed to open input.txt for current day")?;
+    let input = get_input(2)?;
 
     match part {
         1 => solve::<fn(&usize, &usize) -> Ordering>(&input[..], None),
