@@ -1,4 +1,4 @@
-use crate::{problem, ProblemPart};
+use crate::{ProblemPart, problem};
 use anyhow::Context;
 use std::cmp::Ordering;
 use std::collections::HashMap;
