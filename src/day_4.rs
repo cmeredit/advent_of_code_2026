@@ -24,7 +24,7 @@ pub fn run(part: u8) -> anyhow::Result<()> {
 // For example, check_for_pattern("?vr", 2) should produce true (pattern "rv").
 // For example, check_for_pattern("rgb", 2) should produce false ("r" != "b").
 // For any string str of length n, check_for_pattern(str, n) should produce true.
-fn check_for_pattern(_input: &str, pattern_length: usize) -> bool {
+fn check_for_pattern(input: &str, pattern_length: usize) -> bool {
     // To check this, we need to confirm that all "grid aligned" slices of length `pattern_length`
     // are compatible with each other. I.e., no two slices can both assert a differing character
     // in the same position.
@@ -52,10 +52,44 @@ fn check_for_pattern(_input: &str, pattern_length: usize) -> bool {
     // This would mean there's at most 1 non-"?" character in
     // {`input.as_bytes().get(n*pattern_length+column) | n in 0..?}
     // For any choice of column.
-    for _column in 0..pattern_length {
-        todo!()
+    //
+    // The only thing I'm skeptical about with this is the strange memory access pattern.
+    // The "by rows" approach would probably be cleaner?
+    // The cleanest approach would be to have a running "candidate pattern" and just iterate
+    // over the entire string once. Uh... maybe I should do that lol. It is pretty clean.
+
+    let column_length = input.len() / pattern_length;
+    // The input string length may not be a multiple of pattern length
+    let num_columns_last_row = input.len() % pattern_length;
+    for column in 0..pattern_length {
+        // We'll keep track of whether a character has already been asserted for this column.
+        let mut asserted_character = None;
+        // Careful! Since the input string length may not be a multiple of the pattern length,
+        // we need to be careful about the last row.
+        let this_column_length = column_length + if column < num_columns_last_row { 1 } else { 0 };
+        for row in 0..this_column_length {
+            let candidate_character = *input
+                .as_bytes()
+                .get(row * pattern_length + column)
+                .expect("Row and column should be in bounds.");
+            // If we're trying to assert a character in the pattern...
+            if candidate_character != b'?' {
+                // If we've already accepted a character...
+                if let Some(accepted_character) = asserted_character {
+                    // ... and the candidate doesn't match it, there can be no pattern.
+                    if accepted_character != candidate_character {
+                        return false;
+                    }
+                } else {
+                    // Otherwise, we can accept the candidate
+                    asserted_character = Some(candidate_character);
+                }
+            }
+        }
     }
-    todo!()
+
+    // We have discovered nothing that would prevent a pattern of this length
+    true
 }
 
 // A barcode is "completely unspecified" if it is entirely unknown.
