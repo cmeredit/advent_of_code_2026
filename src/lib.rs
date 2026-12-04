@@ -4,6 +4,7 @@ use errors::InvalidDayError;
 mod day_1;
 mod day_2;
 mod day_3;
+mod day_4;
 mod errors;
 
 pub fn run(config: Config) -> anyhow::Result<()> {
@@ -11,6 +12,7 @@ pub fn run(config: Config) -> anyhow::Result<()> {
         1 => day_1::run(config.part),
         2 => day_2::run(config.part),
         3 => day_3::run(config.part),
+        4 => day_4::run(config.part),
         _ => Err(InvalidDayError).context(format!(
             "Received day {}, which has not been implemented.",
             config.day
