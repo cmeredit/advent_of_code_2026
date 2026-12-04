@@ -1,37 +1,29 @@
-use crate::errors::InvalidPartError;
-use crate::io_util::get_input;
+use crate::{ProblemParameters, ProblemPart};
+use crate::ProblemSolution;
 use anyhow::Context;
 use std::cmp::Ordering;
 use std::collections::HashMap;
 
 type Count = (usize, usize);
 
-// Sort in descending/ascending order for parts 1/2
-const PART_1_ORDERING: fn(&Count, &Count) -> Ordering =
-    |(_, c1): &Count, (_, c2): &Count| c2.cmp(c1);
-const PART_2_ORDERING: fn(&Count, &Count) -> Ordering =
-    |(_, c1): &Count, (_, c2): &Count| c1.cmp(c2);
-
-#[allow(unused)]
-pub fn run(part: u8) -> anyhow::Result<()> {
-    // Grab the input as a string
-    let input = get_input(1)?;
-
-    match part {
-        1 => solve(&input[..], PART_1_ORDERING),
-        2 => solve(&input[..], PART_2_ORDERING),
-        _ => Err(InvalidPartError).context(format!("Invalid part: {}", part)),
-    }
-    .map(|result| {
-        // Consume the computed value here.
-        println!("Result: {}", result);
-    })
+pub struct Solution {}
+pub struct Parameters {
+    ordering: Box<fn(&Count, &Count) -> Ordering>,
 }
 
-fn solve<F>(input: &str, ordering: F) -> anyhow::Result<usize>
-where
-    F: FnMut(&Count, &Count) -> Ordering,
-{
+fn from_part(part: ProblemPart) -> Parameters {
+    // Sort in descending/ascending order for parts 1/2
+    match part {
+        ProblemPart::One => Parameters {
+            ordering: Box::new(|(_, c1): &Count, (_, c2): &Count| c2.cmp(c1)),
+        },
+        ProblemPart::Two => Parameters {
+            ordering: Box::new(|(_, c1): &Count, (_, c2): &Count| c1.cmp(c2)),
+        },
+    }
+}
+
+fn solve(input: String, parameters: Parameters) -> anyhow::Result<usize> {
     // Count the IDs
     let mut counts = HashMap::new();
     for id in input.split_whitespace() {
@@ -44,7 +36,7 @@ where
     let mut counts: Vec<(usize, usize)> = counts.into_iter().collect();
 
     // Sort in prescribed order. Parts 1/2 require different sorting
-    counts.sort_by(ordering);
+    counts.sort_by(parameters.ordering);
 
     // Multiply the first 3 IDs
     let mut id_acc: usize = 1;
@@ -56,27 +48,32 @@ where
     Ok(id_acc)
 }
 
+impl ProblemParameters for Parameters {
+    fn get_day() -> u8 {
+        1
+    }
+
+    fn from_part(part: ProblemPart) -> Self {
+        from_part(part)
+    }
+}
+impl ProblemSolution<Parameters> for Solution {
+    fn solve(input: String, parameters: Parameters) -> anyhow::Result<usize> {
+        solve(input, parameters)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::io_util::tests::get_examples;
-
-    fn test_examples<F>(filename: &str, ordering: F)
-    where
-        F: FnMut(&Count, &Count) -> Ordering + Copy,
-    {
-        let examples = get_examples(filename);
-        for (input, output) in examples {
-            assert_eq!(solve(&input[..], ordering).unwrap(), output);
-        }
-    }
+    use crate::io_util::tests::test_examples;
 
     #[test]
     fn pt1_examples() {
-        test_examples("resources/day_1/part 1 examples.txt", PART_1_ORDERING);
+        test_examples::<Parameters, Solution>(ProblemPart::One);
     }
     #[test]
     fn pt2_examples() {
-        test_examples("resources/day_1/part 2 examples.txt", PART_2_ORDERING);
+        test_examples::<Parameters, Solution>(ProblemPart::Two);
     }
 }
