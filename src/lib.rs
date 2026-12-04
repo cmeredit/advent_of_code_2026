@@ -1,6 +1,5 @@
 use crate::io_util::get_input;
 use anyhow::{Context, bail};
-use errors::InvalidDayError;
 use std::fmt::{Display, Formatter};
 
 mod day_1;
@@ -97,8 +96,8 @@ trait ProblemSolution<T: ProblemParameters> {
 #[macro_export]
 macro_rules! problem {
     ($x:expr) => {
-        use crate::ProblemParameters;
-        use crate::ProblemSolution;
+        use $crate::ProblemParameters;
+        use $crate::ProblemSolution;
 
         impl ProblemParameters for Parameters {
             fn get_day() -> u8 {
@@ -121,7 +120,7 @@ macro_rules! problem {
         #[cfg(test)]
         mod tests {
             use super::*;
-            use crate::io_util::tests::test_examples;
+            use $crate::io_util::tests::test_examples;
 
             #[test]
             fn pt1_examples() {
