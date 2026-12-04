@@ -79,51 +79,30 @@ where
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::io_util::tests::get_examples;
+
+    fn test_examples<F>(filename: &str, ordering: Option<F>)
+    where
+        F: FnMut(&usize, &usize) -> Ordering + Copy,
+    {
+        let examples = get_examples(filename);
+        for (input, output) in examples {
+            assert_eq!(solve(&input[..], ordering).unwrap(), output);
+        }
+    }
+
     #[test]
-    fn pt1_ex1() {
-        assert_eq!(
-            solve::<fn(&usize, &usize) -> Ordering>("obbvb", None).unwrap(),
-            16
+    fn pt1_examples() {
+        test_examples::<fn(&usize, &usize) -> Ordering>(
+            "resources/day_2/part 1 examples.txt",
+            None,
         );
     }
     #[test]
-    fn pt1_ex2() {
-        assert_eq!(
-            solve::<fn(&usize, &usize) -> Ordering>("roygbv", None).unwrap(),
-            11
-        );
-    }
-    #[test]
-    fn pt1_ex3() {
-        assert_eq!(
-            solve::<fn(&usize, &usize) -> Ordering>("vbgyor", None).unwrap(),
-            30
-        );
-    }
-    #[test]
-    fn pt1_ex4() {
-        assert_eq!(
-            solve::<fn(&usize, &usize) -> Ordering>("vvvvvv", None).unwrap(),
-            35
-        );
-    }
-    #[test]
-    fn pt2_ex1() {
-        assert_eq!(solve("rybryb", Some(SPECIAL_ORDER)).unwrap(), 32);
-    }
-    #[test]
-    fn pt2_ex2() {
-        assert_eq!(solve("vrvbvg", Some(SPECIAL_ORDER)).unwrap(), 33);
-    }
-    #[test]
-    fn pt2_ex3() {
-        assert_eq!(solve("groovyyoyo", Some(SPECIAL_ORDER)).unwrap(), 55);
-    }
-    #[test]
-    fn pt2_ex4() {
-        assert_eq!(
-            solve("roygbvroygbvroygbv", Some(SPECIAL_ORDER)).unwrap(),
-            103
+    fn pt2_examples() {
+        test_examples::<fn(&usize, &usize) -> Ordering>(
+            "resources/day_2/part 2 examples.txt",
+            Some(SPECIAL_ORDER),
         );
     }
 }
