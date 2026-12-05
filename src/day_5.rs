@@ -209,7 +209,7 @@ fn parse_input(input: String) -> anyhow::Result<Vec<Button>> {
     components.map(get_button).collect()
 }
 
-fn apply_sets(ops: &Vec<Button>, vals: &HashSet<usize>) -> HashSet<usize> {
+fn apply_sets(ops: &[Button], vals: &HashSet<usize>) -> HashSet<usize> {
     // Apply all operations to all values
     let new_vals = vals.iter().flat_map(|x| {
         ops.iter()
