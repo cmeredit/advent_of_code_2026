@@ -81,13 +81,13 @@ enum Button {
 fn apply(op: Button, x: usize) -> usize {
     match op {
         Button::Append(a) => {
-            let num_digits = if x == 0 {1} else {a.ilog10() + 1};
+            let num_digits = if x == 0 { 1 } else { a.ilog10() + 1 };
             let x_shifted = x * 10usize.pow(num_digits);
             x_shifted + a
         }
-        Button::Multiply(a) => {x * a}
+        Button::Multiply(a) => x * a,
         // integer division
-        Button::Divide(a) => {x / a}
+        Button::Divide(a) => x / a,
         // Honestly... This one seems really stupid to try to do with "just math"
         // I think we should just use the nice string replace functionality. Shrug.
         Button::Map { from, to } => {
@@ -108,7 +108,7 @@ fn apply(op: Button, x: usize) -> usize {
             while remaining_decimal > 0 {
                 octal_digits.push(remaining_decimal % 8);
                 remaining_decimal /= 8;
-            };
+            }
 
             // Manually re-assemble the number, treating the octal digits as decimal digits
             // We want to handle the most significant digit first, so we undo the reversal from
@@ -117,12 +117,12 @@ fn apply(op: Button, x: usize) -> usize {
             for octal_digit in octal_digits.iter().rev() {
                 result_decimal *= 10;
                 result_decimal += octal_digit;
-            };
+            }
 
             result_decimal
         }
         // integer division
-        Button::Backspace => {x / 10}
+        Button::Backspace => x / 10,
     }
 }
 
@@ -231,8 +231,8 @@ mod other_tests {
         assert_eq!(apply(Button::Multiply(11), 123), 1353);
         assert_eq!(apply(Button::Divide(7), 118), 16);
         assert_eq!(apply(Button::Divide(7), 16), 2);
-        assert_eq!(apply(Button::Map {from: 1, to: 8}, 101), 808);
-        assert_eq!(apply(Button::Map {from: 0, to: 8}, 0), 8);
+        assert_eq!(apply(Button::Map { from: 1, to: 8 }, 101), 808);
+        assert_eq!(apply(Button::Map { from: 0, to: 8 }, 0), 8);
         assert_eq!(apply(Button::Octal, 25), 31);
         assert_eq!(apply(Button::Octal, 123), 173);
         assert_eq!(apply(Button::Octal, 173), 255);
