@@ -78,7 +78,7 @@ enum Button {
 // The "just math" is sometimes faster, sometimes slower. But it's nice to learn, I guess?
 // In other words, figuring out how to solve these problems with "just math" is a fun exercise.
 // Probably won't be the best for production code, but it's the best for this hobby.
-fn apply(op: Button, x: usize) -> usize {
+fn apply(op: &Button, x: usize) -> usize {
     match op {
         Button::Append(a) => {
             let num_digits = if x == 0 { 1 } else { a.ilog10() + 1 };
@@ -225,19 +225,19 @@ mod other_tests {
 
     #[test]
     fn apply_examples() {
-        assert_eq!(apply(Button::Append(3), 0), 3);
-        assert_eq!(apply(Button::Append(3), 3), 33);
-        assert_eq!(apply(Button::Multiply(11), 0), 0);
-        assert_eq!(apply(Button::Multiply(11), 123), 1353);
-        assert_eq!(apply(Button::Divide(7), 118), 16);
-        assert_eq!(apply(Button::Divide(7), 16), 2);
-        assert_eq!(apply(Button::Map { from: 1, to: 8 }, 101), 808);
-        assert_eq!(apply(Button::Map { from: 0, to: 8 }, 0), 8);
-        assert_eq!(apply(Button::Octal, 25), 31);
-        assert_eq!(apply(Button::Octal, 123), 173);
-        assert_eq!(apply(Button::Octal, 173), 255);
-        assert_eq!(apply(Button::Backspace, 7), 0);
-        assert_eq!(apply(Button::Backspace, 26), 2);
-        assert_eq!(apply(Button::Backspace, 2), 0);
+        assert_eq!(apply(&Button::Append(3), 0), 3);
+        assert_eq!(apply(&Button::Append(3), 3), 33);
+        assert_eq!(apply(&Button::Multiply(11), 0), 0);
+        assert_eq!(apply(&Button::Multiply(11), 123), 1353);
+        assert_eq!(apply(&Button::Divide(7), 118), 16);
+        assert_eq!(apply(&Button::Divide(7), 16), 2);
+        assert_eq!(apply(&Button::Map { from: 1, to: 8 }, 101), 808);
+        assert_eq!(apply(&Button::Map { from: 0, to: 8 }, 0), 8);
+        assert_eq!(apply(&Button::Octal, 25), 31);
+        assert_eq!(apply(&Button::Octal, 123), 173);
+        assert_eq!(apply(&Button::Octal, 173), 255);
+        assert_eq!(apply(&Button::Backspace, 7), 0);
+        assert_eq!(apply(&Button::Backspace, 26), 2);
+        assert_eq!(apply(&Button::Backspace, 2), 0);
     }
 }
