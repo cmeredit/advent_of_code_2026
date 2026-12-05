@@ -1,10 +1,9 @@
 use crate::{ProblemPart, problem};
 use anyhow::{Context, bail};
-use std::num::ParseIntError;
 
 pub struct Parameters {}
 
-fn from_part(part: ProblemPart) -> Parameters {
+fn from_part(_part: ProblemPart) -> Parameters {
     Parameters {}
 }
 
@@ -74,10 +73,8 @@ enum Button {
     Backspace,
 }
 
-fn apply(op: Button, x: usize) -> usize {
-    match op {
-        _ => todo!(),
-    }
+fn apply(op: Button, _x: usize) -> usize {
+    todo!()
 }
 
 // Attempts to extract a button from the given string
@@ -98,7 +95,7 @@ fn get_button(button_string: &str) -> anyhow::Result<Button> {
                 ))
             }
             b'o' => {
-                if (button_string == "[oct]") {
+                if button_string == "[oct]" {
                     Ok(Button::Octal)
                 } else {
                     bail!(format!(
@@ -108,7 +105,7 @@ fn get_button(button_string: &str) -> anyhow::Result<Button> {
                 }
             }
             b'b' => {
-                if (button_string == "[bksp]") {
+                if button_string == "[bksp]" {
                     Ok(Button::Backspace)
                 } else {
                     bail!(format!(
@@ -150,11 +147,11 @@ fn get_button(button_string: &str) -> anyhow::Result<Button> {
         None => bail!("The empty string is an invalid button representation."),
     }
 }
-fn parse_input(input: String) -> anyhow::Result<Vec<Button>> {
+fn parse_input(_input: String) -> anyhow::Result<Vec<Button>> {
     todo!()
 }
 
-fn solve(input: String, parameters: Parameters) -> anyhow::Result<usize> {
+fn solve(_input: String, _parameters: Parameters) -> anyhow::Result<usize> {
     Ok(0)
 }
 
