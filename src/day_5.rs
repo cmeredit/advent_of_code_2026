@@ -1,10 +1,16 @@
+use std::collections::HashSet;
 use crate::{ProblemPart, problem};
 use anyhow::{Context, bail};
 
-pub struct Parameters {}
+pub struct Parameters {
+    max_presses: usize
+}
 
-fn from_part(_part: ProblemPart) -> Parameters {
-    Parameters {}
+fn from_part(part: ProblemPart) -> Parameters {
+    match part {
+        ProblemPart::One => Parameters {max_presses: 3},
+        ProblemPart::Two => Parameters {max_presses: 3},
+    }
 }
 
 // Given a set of buttons S and number n, we want to evaluate all sequences of button presses
@@ -196,12 +202,31 @@ fn get_button(button_string: &str) -> anyhow::Result<Button> {
         None => bail!("The empty string is an invalid button representation."),
     }
 }
-fn parse_input(_input: String) -> anyhow::Result<Vec<Button>> {
-    todo!()
+fn parse_input(input: String) -> anyhow::Result<Vec<Button>> {
+    let components = input.split(" ");
+    components.map(get_button).collect()
 }
 
-fn solve(_input: String, _parameters: Parameters) -> anyhow::Result<usize> {
-    Ok(0)
+fn apply_sets(ops: &Vec<Button>, vals: &HashSet<usize>) -> HashSet<usize> {
+    let new_vals = vals.iter().flat_map(|x| {
+        ops.iter().map(|op| {apply(op, *x)}).collect::<HashSet<usize>>()
+    }).collect::<HashSet<usize>>();
+
+    new_vals
+}
+
+fn solve(input: String, parameters: Parameters) -> anyhow::Result<usize> {
+    let buttons = parse_input(input).context("Could not parse input")?;
+
+    let mut results: HashSet<usize> = HashSet::new();
+    results.insert(0);
+    for _ in 0..parameters.max_presses {
+        results = &results | &apply_sets(&buttons, &results);
+    }
+
+    println!("{:?}", results);
+
+    Ok(results.iter().sum())
 }
 
 problem!(5);
