@@ -169,7 +169,10 @@ mod other_tests {
         assert_eq!(get_button("[6767]").unwrap(), Button::Append(6767));
         assert_eq!(get_button("[*123]").unwrap(), Button::Multiply(123));
         assert_eq!(get_button("[/123]").unwrap(), Button::Divide(123));
-        assert_eq!(get_button("[123->456]").unwrap(), Button::Map{from: 123, to: 456});
+        assert_eq!(
+            get_button("[123->456]").unwrap(),
+            Button::Map { from: 123, to: 456 }
+        );
         assert_eq!(get_button("[oct]").unwrap(), Button::Octal);
         assert_eq!(get_button("[bksp]").unwrap(), Button::Backspace);
     }
