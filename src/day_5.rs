@@ -73,8 +73,57 @@ enum Button {
     Backspace,
 }
 
-fn apply(op: Button, _x: usize) -> usize {
-    todo!()
+// Here's a question: Do we do things the easy way, and just convert everything to/from strings?
+// Or do we do things the hard way, and keep it all in terms of math wherever possible?
+// The "just math" is sometimes faster, sometimes slower. But it's nice to learn, I guess?
+// In other words, figuring out how to solve these problems with "just math" is a fun exercise.
+// Probably won't be the best for production code, but it's the best for this hobby.
+fn apply(op: Button, x: usize) -> usize {
+    match op {
+        Button::Append(a) => {
+            let num_digits = if x == 0 {1} else {a.ilog10() + 1};
+            let x_shifted = x * 10usize.pow(num_digits);
+            x_shifted + a
+        }
+        Button::Multiply(a) => {x * a}
+        // integer division
+        Button::Divide(a) => {x / a}
+        // Honestly... This one seems really stupid to try to do with "just math"
+        // I think we should just use the nice string replace functionality. Shrug.
+        Button::Map { from, to } => {
+            let x = x.to_string();
+            let from = from.to_string();
+            let to = to.to_string();
+            let x = x.replace(&from[..], &to[..]);
+            // We control how x was built, so... Hopefully we don't screw this up!
+            // This is not a situation where we can pass an error back. If parse returns an error,
+            // it's up to us to rewrite the code, not up to the caller to handle it.
+            str::parse(&x[..]).unwrap()
+        }
+        Button::Octal => {
+            // Manually grab the octal "digits" from the number
+            // Note: this puts the digits in reverse order!
+            let mut octal_digits: Vec<usize> = vec![];
+            let mut remaining_decimal = x;
+            while remaining_decimal > 0 {
+                octal_digits.push(remaining_decimal % 8);
+                remaining_decimal /= 8;
+            };
+
+            // Manually re-assemble the number, treating the octal digits as decimal digits
+            // We want to handle the most significant digit first, so we undo the reversal from
+            // above
+            let mut result_decimal = 0usize;
+            for octal_digit in octal_digits.iter().rev() {
+                result_decimal *= 10;
+                result_decimal += octal_digit;
+            };
+
+            result_decimal
+        }
+        // integer division
+        Button::Backspace => {x / 10}
+    }
 }
 
 // Attempts to extract a button from the given string
@@ -172,5 +221,23 @@ mod other_tests {
         );
         assert_eq!(get_button("[oct]").unwrap(), Button::Octal);
         assert_eq!(get_button("[bksp]").unwrap(), Button::Backspace);
+    }
+
+    #[test]
+    fn apply_examples() {
+        assert_eq!(apply(Button::Append(3), 0), 3);
+        assert_eq!(apply(Button::Append(3), 3), 33);
+        assert_eq!(apply(Button::Multiply(11), 0), 0);
+        assert_eq!(apply(Button::Multiply(11), 123), 1353);
+        assert_eq!(apply(Button::Divide(7), 118), 16);
+        assert_eq!(apply(Button::Divide(7), 16), 2);
+        assert_eq!(apply(Button::Map {from: 1, to: 8}, 101), 808);
+        assert_eq!(apply(Button::Map {from: 0, to: 8}, 0), 8);
+        assert_eq!(apply(Button::Octal, 25), 31);
+        assert_eq!(apply(Button::Octal, 123), 173);
+        assert_eq!(apply(Button::Octal, 173), 255);
+        assert_eq!(apply(Button::Backspace, 7), 0);
+        assert_eq!(apply(Button::Backspace, 26), 2);
+        assert_eq!(apply(Button::Backspace, 2), 0);
     }
 }
