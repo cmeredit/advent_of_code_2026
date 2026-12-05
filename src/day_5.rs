@@ -1,15 +1,17 @@
-use std::collections::HashSet;
 use crate::{ProblemPart, problem};
 use anyhow::{Context, bail};
+use std::collections::HashSet;
 
 pub struct Parameters {
-    max_presses: usize
+    max_presses: Option<usize>,
 }
 
 fn from_part(part: ProblemPart) -> Parameters {
     match part {
-        ProblemPart::One => Parameters {max_presses: 3},
-        ProblemPart::Two => Parameters {max_presses: 3},
+        ProblemPart::One => Parameters {
+            max_presses: Some(3),
+        },
+        ProblemPart::Two => Parameters { max_presses: None },
     }
 }
 
@@ -208,11 +210,15 @@ fn parse_input(input: String) -> anyhow::Result<Vec<Button>> {
 }
 
 fn apply_sets(ops: &Vec<Button>, vals: &HashSet<usize>) -> HashSet<usize> {
+    // Apply all operations to all values
     let new_vals = vals.iter().flat_map(|x| {
-        ops.iter().map(|op| {apply(op, *x)}).collect::<HashSet<usize>>()
-    }).collect::<HashSet<usize>>();
+        ops.iter()
+            .map(|op| apply(op, *x))
+            .collect::<HashSet<usize>>()
+    });
 
-    new_vals
+    // Limit outputs to 4 digits or fewer
+    new_vals.filter(|x| *x < 10000).collect::<HashSet<usize>>()
 }
 
 fn solve(input: String, parameters: Parameters) -> anyhow::Result<usize> {
@@ -220,11 +226,33 @@ fn solve(input: String, parameters: Parameters) -> anyhow::Result<usize> {
 
     let mut results: HashSet<usize> = HashSet::new();
     results.insert(0);
-    for _ in 0..parameters.max_presses {
-        results = &results | &apply_sets(&buttons, &results);
-    }
 
-    println!("{:?}", results);
+    match parameters.max_presses {
+        // We have a max number of presses! Apply exactly that amount, accumulating the results
+        Some(max_presses) => {
+            for _ in 0..max_presses {
+                results = &results | &apply_sets(&buttons, &results);
+            }
+        }
+        // We don't have a max number of presses!
+        // We'll just loop until we stop getting new numbers.
+        // Let's be clever and only apply our operations to *new* values.
+        None => {
+            let mut queue = results.clone();
+
+            while !queue.is_empty() {
+                // Consume everything in the queue, and refill it with results, all in one move.
+                queue = apply_sets(&buttons, &results);
+                // Remove anything already seen from the queue.
+                // This prepares the queue for the next iteration.
+                queue = &queue - &results;
+
+                // Don't forget to add the new elements to the results!
+                // Make sure to add them *after* you take all the previous results out of the queue :)
+                results = &results | &queue;
+            }
+        }
+    }
 
     Ok(results.iter().sum())
 }
