@@ -7,6 +7,7 @@ mod day_2;
 mod day_3;
 mod day_4;
 mod day_5;
+mod day_6;
 mod io_util;
 
 const DAYS: &[fn(ProblemPart) -> anyhow::Result<()>] = &[
