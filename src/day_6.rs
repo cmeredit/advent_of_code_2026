@@ -1,6 +1,5 @@
-use std::sync::Arc;
-use anyhow::bail;
-use crate::{problem, ProblemPart};
+use crate::{ProblemPart, problem};
+use anyhow::{Context, bail};
 
 pub struct Parameters {}
 
@@ -32,7 +31,7 @@ fn from_part(part: ProblemPart) -> Parameters {
 // existence.
 struct Node {
     edge_distance: Option<usize>,
-    neighbors: Vec<usize>
+    neighbors: Vec<usize>,
 }
 
 impl Node {
@@ -42,6 +41,35 @@ impl Node {
             neighbors: vec![],
         }
     }
+}
+
+// Determining the number of nodes in the graph is nontrivial. A node may only be
+// referenced by other nodes, and may never appear on the LHS of the input. For example, imagine
+// we're describing the grid
+//
+// 1 - 2
+// |   |
+// 3 - 4
+//
+// We might write an input like:
+//
+// 2-1,4
+// 3-1,4
+//
+// So there are 4 nodes, but the highest LHS is 3.
+// Abusing language:Nodes 1 and 4 are only ever values, not keys.
+fn get_num_nodes(input: &str) -> anyhow::Result<usize> {
+    // We don't care about the difference between left and right sides of input lines in this fn
+    // A little trick we can do is replace every separator with the line separator.
+    let input = input.replace("-", "\n").replace(",", "\n");
+    let nodes = input
+        .split("\n")
+        .map(|x| str::parse::<usize>(x).context("Input string must parse to usize"));
+
+    // Convert the Iter<anyhow::Result<usize>> to Vec<usize> and find the max
+    let result = nodes.collect::<anyhow::Result<Vec<usize>>>()?;
+    let result = result.iter().max().map(|t| *t);
+    result.context("Input has no max ID!")
 }
 
 // Given the input string, initializes all the nodes and hooks them together.
