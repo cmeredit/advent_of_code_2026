@@ -20,7 +20,13 @@ fn from_part(part: ProblemPart) -> Parameters {
 // A node can be recognized as "on the edge" by having <=3 neighbors. Their non-edge neighbors
 // have distance 1, their non-edge non-dist-1 neighbors have distance 2, etc.
 
-type Neighbor = Option<Arc<Node>>;
+// Since a node is uniquely identified by its ID, we're going to do something a little sketchy
+// (just to get things done, of course. I never write sketchy code professionally).
+// Specifically, instead of worrying about an Arc<Node>, we're going to just represent our graph
+// as a:
+// Vec<Node>
+// and identify each node with its index. I.e, Node 1 will be whatever is at the start of the vec.
+type Neighbor = Option<usize>;
 
 struct Node {
     edge_distance: Option<usize>,
@@ -28,6 +34,18 @@ struct Node {
     down: Neighbor,
     left: Neighbor,
     right: Neighbor,
+}
+
+impl Node {
+    fn new() -> Node {
+        Node {
+            edge_distance: None,
+            up: None,
+            down: None,
+            left: None,
+            right: None,
+        }
+    }
 }
 
 // Given the input string, initializes all the nodes and hooks them together.
