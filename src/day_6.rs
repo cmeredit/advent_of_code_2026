@@ -26,24 +26,20 @@ fn from_part(part: ProblemPart) -> Parameters {
 // as a:
 // Vec<Node>
 // and identify each node with its index. I.e, Node 1 will be whatever is at the start of the vec.
-type Neighbor = Option<usize>;
-
+//
+// Actually, we don't need to care about relative orientation for any of this! For our description
+// of edge distance, we make no reference to up/down/left/right, just neighbor counts and neighbor
+// existence.
 struct Node {
     edge_distance: Option<usize>,
-    up: Neighbor,
-    down: Neighbor,
-    left: Neighbor,
-    right: Neighbor,
+    neighbors: Vec<usize>
 }
 
 impl Node {
     fn new() -> Node {
         Node {
             edge_distance: None,
-            up: None,
-            down: None,
-            left: None,
-            right: None,
+            neighbors: vec![],
         }
     }
 }
