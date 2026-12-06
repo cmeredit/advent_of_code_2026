@@ -1,3 +1,4 @@
+use std::collections::HashSet;
 use crate::{ProblemPart, problem};
 use anyhow::{Context, bail};
 
@@ -29,17 +30,22 @@ fn from_part(part: ProblemPart) -> Parameters {
 // Actually, we don't need to care about relative orientation for any of this! For our description
 // of edge distance, we make no reference to up/down/left/right, just neighbor counts and neighbor
 // existence.
+#[derive(Clone, Debug)]
 struct Node {
     edge_distance: Option<usize>,
-    neighbors: Vec<usize>,
+    neighbors: HashSet<usize>,
 }
 
 impl Node {
     fn new() -> Node {
         Node {
             edge_distance: None,
-            neighbors: vec![],
+            neighbors: HashSet::new(),
         }
+    }
+
+    fn insert_neighbor(&mut self, neighbor: usize) {
+        self.neighbors.insert(neighbor);
     }
 }
 
@@ -73,15 +79,68 @@ fn get_num_nodes(input: &str) -> anyhow::Result<usize> {
 }
 
 // Given the input string, initializes all the nodes and hooks them together.
-fn parse_input(input: &str) -> Vec<Node> {
-    todo!()
+fn parse_input(input: &str) -> anyhow::Result<Vec<Node>> {
+    let num_nodes = get_num_nodes(input)?;
+    let mut graph = vec![Node::new(); num_nodes];
+
+    let lines = input.split("\n");
+    lines.for_each(|line| {
+        let mut parts = line.split("-");
+        let key = parts.next().context("Line is missing its parts!").unwrap();
+        let values = parts.next().context("Line is missing its parts!").unwrap();
+        for val in values.split(",") {
+            let key: usize = str::parse(key).expect("Short on time, sorry");
+            let val: usize = str::parse(val).expect("Short on time, sorry");
+
+            // Set neighbor relation!
+            let key_node: &mut Node = graph.get_mut(key - 1).expect("Short on time, sorry");
+            key_node.insert_neighbor(val);
+            let val_node: &mut Node = graph.get_mut(val - 1).expect("Short on time, sorry");
+            val_node.insert_neighbor(key);
+
+        }
+    });
+    Ok(graph)
 }
 
-fn mark_edge_distances(graph: Vec<Node>) -> Vec<Node> {
+fn mark_edge_distances(graph: &mut Vec<Node>) -> Vec<Node> {
+    let mut queue: HashSet<usize> = HashSet::from_iter(0..graph.len());
+
+    {
+        for node in &mut *graph {
+            if node.neighbors.iter().count() < 4 {
+                node.edge_distance = Some(0);
+            }
+        }
+    }
+
+
+    while !queue.is_empty() {
+
+        // Mark whatever distances we can
+        for node_index in queue.clone() {
+            let node = graph.get(node_index).expect("Sorry!");
+            let neighbor_indices = node.neighbors.clone();
+            let neighbor_edge_distances: Vec<Option<_>>= neighbor_indices.iter().map(|x_ref| {graph.get(*x_ref).unwrap().edge_distance}).collect();
+            let marked_distances: Vec<&Option<_>> = neighbor_edge_distances.iter().filter(|maybe_dist| maybe_dist.is_some()).collect();
+
+            if !marked_distances.is_empty() {
+                // If we have a neighbor with a marked distance, grab it with wild abandon
+                let neighbor_edge_dist = marked_distances.first().unwrap().unwrap();
+                let node = graph.get_mut(node_index).expect("Sorry!");
+                node.edge_distance = Some(neighbor_edge_dist + 1);
+                queue.remove(&node_index);
+            }
+        }
+    }
+
     todo!()
 }
 
 fn solve(input: String, parameters: Parameters) -> anyhow::Result<usize> {
+    let mut graph = parse_input(&input[..])?;
+    mark_edge_distances(&mut graph);
+    println!("Graph: {:?}", graph);
     bail!("Not implemented yet!")
 }
 
