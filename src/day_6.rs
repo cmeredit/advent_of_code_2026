@@ -107,9 +107,11 @@ fn mark_edge_distances(graph: &mut Vec<Node>) {
     let mut queue: HashSet<usize> = HashSet::from_iter(0..graph.len());
 
     {
-        for node in &mut *graph {
+        for node_index in 0..graph.len() {
+            let node = graph.get_mut(node_index).expect("Sorry!");
             if node.neighbors.iter().count() < 4 {
                 node.edge_distance = Some(0);
+                queue.remove(&node_index);
             }
         }
     }
