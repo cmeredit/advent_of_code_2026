@@ -1,5 +1,5 @@
 use crate::{ProblemPart, problem};
-use anyhow::{Context, bail};
+use anyhow::Context;
 use std::collections::HashSet;
 
 pub struct Parameters {}
@@ -143,8 +143,24 @@ fn mark_edge_distances(graph: &mut [Node]) {
 fn solve(input: String, parameters: Parameters) -> anyhow::Result<usize> {
     let mut graph = parse_input(&input[..])?;
     mark_edge_distances(&mut graph);
-    println!("Graph: {:?}", graph);
-    bail!("Not implemented yet!")
+    // println!("Graph: {:?}", graph);
+
+    // We can do something more clever with a max_by, but for sake of my melted brain, I'm going
+    // to just iterate over the collection and keep track of the max.
+    // Just trust me :sob:
+    let mut max = graph.first().unwrap().edge_distance.unwrap();
+    let mut max_index: usize = 0;
+    // Skip the first!
+    for node_index in 1..graph.len() {
+        let candidate = graph.get(node_index).unwrap().edge_distance.unwrap();
+        if candidate > max {
+            max = candidate;
+            max_index = node_index;
+        }
+    }
+
+    // Return the name of the node, not its index.
+    Ok(max_index + 1)
 }
 
 problem!(6);
