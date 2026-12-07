@@ -116,7 +116,6 @@ fn mark_edge_distances(graph: &mut [Node]) {
     }
 
     while !queue.is_empty() {
-
         // Instead of mutating while we iterate (duh, bad idea), let's record what mutations
         // we need to make, and then make them all at once later...
         let mut update_queue: HashSet<(usize, usize)> = HashSet::new();
@@ -131,8 +130,7 @@ fn mark_edge_distances(graph: &mut [Node]) {
             let neighbor_distances: Vec<usize> = neighbor_indices
                 .iter()
                 .flat_map(|x_ref| graph.get((*x_ref) - 1).unwrap().edge_distance)
-                .collect()
-                ;
+                .collect();
 
             if !neighbor_distances.is_empty() {
                 // If we have a neighbor with a marked distance, grab it with wild abandon.
@@ -144,8 +142,9 @@ fn mark_edge_distances(graph: &mut [Node]) {
             }
         }
 
-        for (node_index, neighbor_dist) in update_queue {
-            graph.get_mut(node_index).expect("Sorry!").edge_distance = Some(neighbor_dist);
+        // Now that we're done grabbing this set of edge distances, apply them!
+        for (node_index, edge_dist) in update_queue {
+            graph.get_mut(node_index).expect("Sorry!").edge_distance = Some(edge_dist);
         }
     }
 }
@@ -153,7 +152,6 @@ fn mark_edge_distances(graph: &mut [Node]) {
 fn solve(input: String, parameters: Parameters) -> anyhow::Result<usize> {
     let mut graph = parse_input(&input[..])?;
     mark_edge_distances(&mut graph);
-    // println!("Graph: {:?}", graph);
 
     // We can do something more clever with a max_by, but for sake of my melted brain, I'm going
     // to just iterate over the collection and keep track of the max.
@@ -168,8 +166,6 @@ fn solve(input: String, parameters: Parameters) -> anyhow::Result<usize> {
             max_index = node_index;
         }
     }
-
-    // println!("Max edge distance: {}", max);
 
     // Return the name of the node, not its index.
     Ok(max_index + 1)
