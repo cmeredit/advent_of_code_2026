@@ -116,6 +116,11 @@ fn mark_edge_distances(graph: &mut [Node]) {
     }
 
     while !queue.is_empty() {
+
+        // Instead of mutating while we iterate (duh, bad idea), let's record what mutations
+        // we need to make, and then make them all at once later...
+        let mut update_queue: HashSet<(usize, usize)> = HashSet::new();
+
         // Mark whatever distances we can
         for node_index in queue.clone() {
             // Get the node with unknown edge distance
@@ -130,12 +135,17 @@ fn mark_edge_distances(graph: &mut [Node]) {
                 ;
 
             if !neighbor_distances.is_empty() {
-                // If we have a neighbor with a marked distance, grab it with wild abandon
+                // If we have a neighbor with a marked distance, grab it with wild abandon.
+                // Wild abandon came back and bit us! Because we are mutating the graph while
+                // iterating over it, of course we can't just take any old neighbor distance.
                 let neighbor_edge_dist = neighbor_distances.first().unwrap();
-                let node = graph.get_mut(node_index).expect("Sorry!");
-                node.edge_distance = Some(neighbor_edge_dist + 1);
+                update_queue.insert((node_index, neighbor_edge_dist + 1));
                 queue.remove(&node_index);
             }
+        }
+
+        for (node_index, neighbor_dist) in update_queue {
+            graph.get_mut(node_index).expect("Sorry!").edge_distance = Some(neighbor_dist);
         }
     }
 }
@@ -158,6 +168,8 @@ fn solve(input: String, parameters: Parameters) -> anyhow::Result<usize> {
             max_index = node_index;
         }
     }
+
+    // println!("Max edge distance: {}", max);
 
     // Return the name of the node, not its index.
     Ok(max_index + 1)
