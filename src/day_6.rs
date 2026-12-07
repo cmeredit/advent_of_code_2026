@@ -103,7 +103,7 @@ fn parse_input(input: &str) -> anyhow::Result<Vec<Node>> {
     Ok(graph)
 }
 
-fn mark_edge_distances(graph: &mut Vec<Node>) -> Vec<Node> {
+fn mark_edge_distances(graph: &mut Vec<Node>) {
     let mut queue: HashSet<usize> = HashSet::from_iter(0..graph.len());
 
     {
