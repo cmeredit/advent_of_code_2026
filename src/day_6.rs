@@ -74,7 +74,7 @@ fn get_num_nodes(input: &str) -> anyhow::Result<usize> {
 
     // Convert the Iter<anyhow::Result<usize>> to Vec<usize> and find the max
     let result = nodes.collect::<anyhow::Result<Vec<usize>>>()?;
-    let result = result.iter().max().map(|t| *t);
+    let result = result.iter().max().copied();
     result.context("Input has no max ID!")
 }
 
@@ -97,19 +97,18 @@ fn parse_input(input: &str) -> anyhow::Result<Vec<Node>> {
             key_node.insert_neighbor(val);
             let val_node: &mut Node = graph.get_mut(val - 1).expect("Short on time, sorry");
             val_node.insert_neighbor(key);
-
         }
     });
     Ok(graph)
 }
 
-fn mark_edge_distances(graph: &mut Vec<Node>) {
+fn mark_edge_distances(graph: &mut [Node]) {
     let mut queue: HashSet<usize> = HashSet::from_iter(0..graph.len());
 
     {
         for node_index in 0..graph.len() {
             let node = graph.get_mut(node_index).expect("Sorry!");
-            if node.neighbors.iter().count() < 4 {
+            if node.neighbors.len() < 4 {
                 node.edge_distance = Some(0);
                 queue.remove(&node_index);
             }
