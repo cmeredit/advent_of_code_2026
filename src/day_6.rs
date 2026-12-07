@@ -121,7 +121,7 @@ fn mark_edge_distances(graph: &mut Vec<Node>) {
         for node_index in queue.clone() {
             let node = graph.get(node_index).expect("Sorry!");
             let neighbor_indices = node.neighbors.clone();
-            let neighbor_edge_distances: Vec<Option<_>>= neighbor_indices.iter().map(|x_ref| {graph.get(*x_ref).unwrap().edge_distance}).collect();
+            let neighbor_edge_distances: Vec<Option<_>>= neighbor_indices.iter().map(|x_ref| {graph.get((*x_ref) - 1).unwrap().edge_distance}).collect();
             let marked_distances: Vec<&Option<_>> = neighbor_edge_distances.iter().filter(|maybe_dist| maybe_dist.is_some()).collect();
 
             if !marked_distances.is_empty() {
