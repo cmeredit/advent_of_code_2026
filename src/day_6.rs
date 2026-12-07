@@ -118,20 +118,20 @@ fn mark_edge_distances(graph: &mut [Node]) {
     while !queue.is_empty() {
         // Mark whatever distances we can
         for node_index in queue.clone() {
+            // Get the node with unknown edge distance
             let node = graph.get(node_index).expect("Sorry!");
-            let neighbor_indices = node.neighbors.clone();
-            let neighbor_edge_distances: Vec<Option<_>> = neighbor_indices
-                .iter()
-                .map(|x_ref| graph.get((*x_ref) - 1).unwrap().edge_distance)
-                .collect();
-            let marked_distances: Vec<&Option<_>> = neighbor_edge_distances
-                .iter()
-                .filter(|maybe_dist| maybe_dist.is_some())
-                .collect();
 
-            if !marked_distances.is_empty() {
+            // Grab all neighbor distances
+            let neighbor_indices = node.neighbors.clone();
+            let neighbor_distances: Vec<usize> = neighbor_indices
+                .iter()
+                .flat_map(|x_ref| graph.get((*x_ref) - 1).unwrap().edge_distance)
+                .collect()
+                ;
+
+            if !neighbor_distances.is_empty() {
                 // If we have a neighbor with a marked distance, grab it with wild abandon
-                let neighbor_edge_dist = marked_distances.first().unwrap().unwrap();
+                let neighbor_edge_dist = neighbor_distances.first().unwrap();
                 let node = graph.get_mut(node_index).expect("Sorry!");
                 node.edge_distance = Some(neighbor_edge_dist + 1);
                 queue.remove(&node_index);
