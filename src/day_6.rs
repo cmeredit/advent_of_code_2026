@@ -132,9 +132,8 @@ fn mark_edge_distances(graph: &mut Vec<Node>) {
                 queue.remove(&node_index);
             }
         }
-    }
+    };
 
-    todo!()
 }
 
 fn solve(input: String, parameters: Parameters) -> anyhow::Result<usize> {
