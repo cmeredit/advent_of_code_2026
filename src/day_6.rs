@@ -1,5 +1,5 @@
 use crate::{ProblemPart, problem};
-use anyhow::Context;
+use anyhow::{bail, Context};
 use std::collections::HashSet;
 
 pub struct Parameters {}
@@ -84,6 +84,9 @@ fn parse_input(input: &str) -> anyhow::Result<Vec<Node>> {
     let mut graph = vec![Node::new(); num_nodes];
 
     let lines = input.split("\n");
+    // Each line is formatted as [node a]-[node b_1],[node b2],...
+    // E.g., "7-1,4,8"
+    // This indicates a connection between [node a] and each [node b_i]
     lines.for_each(|line| {
         let mut parts = line.split("-");
         let key = parts.next().context("Line is missing its parts!").unwrap();
@@ -93,9 +96,9 @@ fn parse_input(input: &str) -> anyhow::Result<Vec<Node>> {
             let val: usize = str::parse(val).expect("Short on time, sorry");
 
             // Set neighbor relation!
-            let key_node: &mut Node = graph.get_mut(key - 1).expect("Short on time, sorry");
+            let key_node: &mut Node = graph.get_mut(key - 1).expect("Node key must be between 1 and the number of nodes.");
             key_node.insert_neighbor(val);
-            let val_node: &mut Node = graph.get_mut(val - 1).expect("Short on time, sorry");
+            let val_node: &mut Node = graph.get_mut(val - 1).expect("Node key must be between 1 and the number of nodes.");
             val_node.insert_neighbor(key);
         }
     });
