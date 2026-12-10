@@ -8,6 +8,12 @@ mod day_3;
 mod day_4;
 mod day_5;
 mod day_6;
+mod day_7;
+mod day_8;
+mod day_9;
+mod day_10;
+mod day_11;
+mod day_12;
 mod io_util;
 
 const DAYS: &[fn(ProblemPart) -> anyhow::Result<()>] = &[
@@ -17,6 +23,12 @@ const DAYS: &[fn(ProblemPart) -> anyhow::Result<()>] = &[
     day_4::Solution::run,
     day_5::Solution::run,
     day_6::Solution::run,
+    day_7::Solution::run,
+    day_8::Solution::run,
+    day_9::Solution::run,
+    day_10::Solution::run,
+    day_11::Solution::run,
+    day_12::Solution::run,
 ];
 
 pub fn run(config: Config) -> anyhow::Result<()> {
