@@ -1,5 +1,5 @@
+use crate::{ProblemPart, problem};
 use anyhow::bail;
-use crate::{problem, ProblemPart};
 
 pub struct Parameters {}
 
