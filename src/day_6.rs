@@ -117,16 +117,15 @@ fn parse_graph(input: &str) -> anyhow::Result<Vec<Node>> {
 // To be fair, it does have an Either<U, V> enum, but the problem remains!
 type LightID = usize;
 type LightCoordinate = (usize, usize);
-type Placement = (LightID, LightCoordinate);
+type LightPlacement = (LightID, LightCoordinate);
+type OrientationTarget = (Vec<LightPlacement>, LightID);
 
 // Given the input string, initializes all the nodes and hooks them together.
 // Part 2 also specifies the coordinates of certain lights, so we need to deal with that too.
 fn parse_input(
     input: &str,
     problem_part: ProblemPart,
-) -> anyhow::Result<(Vec<Node>, Option<(Vec<Placement>, LightID)>)> {
-
-    let mut input_parts = input.split(";\n");
+) -> anyhow::Result<(Vec<Node>, Option<OrientationTarget>)> {
     let mut input_parts = input.split("|\n");
     let graph_input = input_parts.next().context("Input should be nonempty.")?;
     let graph = parse_graph(graph_input)?;
@@ -136,7 +135,63 @@ fn parse_input(
         ProblemPart::One => Ok((graph, None)),
         // For part two, we need to get some additional details
         ProblemPart::Two => {
-            bail!("Unimplemented")
+            let placements = input_parts
+                .next()
+                .context("Placements must be supplied in part 2.")?;
+            let target_light: LightID = input_parts
+                .next()
+                .context("Target light ID must be supplied in part 2")
+                .and_then(|inner| str::parse(inner).context("Target light ID must be a number"))?;
+
+            // I really need to learn Serde. This is just ridiculous.
+            // I'd say this is "unacceptable", but I need to get to the other problems by the
+            // end of today.
+            let placements: anyhow::Result<Vec<LightPlacement>> = placements
+                .split("\n")
+                .map(|placement| {
+                    let mut placement_parts = placement.split("-");
+
+                    // Try to get the light ID. If it's missing or not a number, we get an error.
+                    let id: anyhow::Result<LightID> = placement_parts
+                        .next()
+                        .context("Missing light ID.")
+                        .and_then(|t| str::parse(t).context("Light ID is invalid."));
+
+                    let coord: anyhow::Result<LightCoordinate> = {
+                        let coordinate_part =
+                            placement_parts.next().context("Missing light coordinates.");
+
+                        coordinate_part.and_then(|coordinate_string| {
+                            let mut coordinates = coordinate_string.split(",");
+                            let x: anyhow::Result<usize> = coordinates
+                                .next()
+                                .context("Missing x coordinate")
+                                .and_then(|t| str::parse(t).context("x coordinate is invalid."));
+                            let y: anyhow::Result<usize> = coordinates
+                                .next()
+                                .context("Missing y coordinate")
+                                .and_then(|t| str::parse(t).context("y coordinate is invalid."));
+
+                            match (x, y) {
+                                (Ok(x), Ok(y)) => Ok((x, y)),
+                                _ => bail!("Invalid or missing x or y coordinate"),
+                            }
+                        })
+                    };
+
+                    match (id, coord) {
+                        (Ok(id), Ok(coord)) => Ok((id, coord)),
+                        // I'm so freaking tired
+                        _ => bail!("ID or coordinate is missing or invalid"),
+                    }
+                })
+                .collect();
+            // The compiler needs a little help with the type annotations.
+            // Let's just give it an easier time and separate the ? line.
+            let placements = placements?;
+
+            // hehehe we finally did it
+            Ok((graph, Some((placements, target_light))))
         }
     }
 }
