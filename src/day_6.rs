@@ -246,6 +246,97 @@ fn mark_edge_distances(graph: &mut [Node]) {
     }
 }
 
+// In part 2, we need to orient and place our light grid
+//
+// The first thing that comes to my mind is to assign an arbitrary consistent placement of the grid.
+// E.g., place any corner at the origin, place any edge along the x-axis,
+// and derive coords from there.
+//
+// After that point, we just need to apply an affine transformation to our grid.
+//
+// I think that to do this, we can decompose the 3 light coordinates into a translation and
+// linear transformation.
+// We first translate our arbitrary grid so that light 1 is at the origin, apply that linear
+// transformation, and then apply the translation to position light 1 correctly.
+fn assign_arbitrary_coordinates(graph: &mut [Node]) {}
+
+fn translate_grid(graph: &mut [Node], translation: (isize, isize)) {
+    for node_index in 0..graph.len() {
+        let node = graph.get_mut(node_index).expect("Sorry!");
+        node.coordinates = node
+            .coordinates
+            .map(|(x, y)| (x + translation.0, y + translation.1))
+    }
+}
+
+fn get_node_coordinates(graph: &mut [Node], id: &LightID) -> anyhow::Result<LightCoordinate> {
+    graph
+        .get(*id - 1)
+        .context(format!("Invalid light ID: {}", id))
+        .map(|t| t.coordinates.unwrap())
+}
+
+fn place_grid(graph: &mut [Node], orientation_info: Vec<LightPlacement>) -> anyhow::Result<()> {
+    let (id1, (x1, y1)) = orientation_info
+        .first()
+        .context("Missing placement info.")?;
+    let (_, (x2, y2)) = orientation_info.get(1).context("Missing placement info.")?;
+    // let (id3, (x3, y3)) = orientation_info.get(2).context("Missing placement info.")?;
+
+    let base_node = graph
+        .get(*id1 - 1)
+        .context(format!("Invalid light ID: {}", id1))?;
+    let (base_x, base_y) = base_node
+        .coordinates
+        .context("Graph should have arbitrary coordinates assigned before placement.")?;
+
+    // Translate the base node to the origin
+    translate_grid(graph, (-base_x, -base_y));
+
+    // Apply some unitary linear transformation.
+    // Or if we aren't being pretentious, maybe rotate/reflect the grid
+    let (x2_initial, y2_initial) = get_node_coordinates(graph, id1)?;
+    // let (x3_initial, y3_initial) = get_node_coordinates(graph, id1)?;
+
+    // If we weren't using isize types, I would just hit this with the good ol change of basis
+    // sledgehammer.
+    //
+    // However, we know a lot more - this is unitary, and is even in D_8
+    // Maybe we just get one of the nodes in the right place?
+    // But once we do this, there's nothing else to do, right? In full generality, sure,
+    // we would need all light IDs, but this grid is axis-aligned.
+    // Moreover, the reference points are interior, non-diagonal, points.
+    let (x2_target, y2_target) = (*x2 - *x1, *y2 - *y1);
+    // Non-diagonal = "we can tell x from y from their absolute values"
+    let should_interchange = x2_initial.abs() == x2_target.abs();
+    let x_scalar = if !should_interchange {
+        x2_target / x2_initial
+    } else {
+        x2_target / y2_initial
+    };
+    let y_scalar = if !should_interchange {
+        y2_target / y2_initial
+    } else {
+        y2_target / x2_initial
+    };
+
+    // Apply our rotation/reflection!
+    for node_index in 0..graph.len() {
+        let node = graph.get_mut(node_index).expect("Sorry!");
+        node.coordinates = node.coordinates.map(|(x, y)| {
+            if should_interchange {
+                (y * x_scalar, x * y_scalar)
+            } else {
+                (x * x_scalar, y * y_scalar)
+            }
+        })
+    }
+
+    // Translate the base node to its target position (pulling the rest of the grid along with it!)
+    translate_grid(graph, (*x1, *y1));
+    Ok(())
+}
+
 fn solve(input: String, parameters: Parameters) -> anyhow::Result<OutputType> {
     let parsed = parse_input(&input[..], &parameters.part)?;
     let mut graph = parsed.0;
