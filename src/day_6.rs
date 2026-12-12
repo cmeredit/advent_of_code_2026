@@ -183,7 +183,7 @@ pub enum OutputType {
     ID(usize),
     Coordinate(usize, usize),
 }
-// type OutputType = Either;
+
 create_problem_boilerplate!(6);
 
 #[cfg(test)]
