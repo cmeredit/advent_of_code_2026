@@ -377,7 +377,7 @@ fn solve(input: String, parameters: Parameters) -> anyhow::Result<OutputType> {
 #[derive(Debug, PartialEq)]
 pub enum OutputType {
     ID(usize),
-    Coordinate(usize, usize),
+    Coordinate(isize, isize),
 }
 
 create_problem_boilerplate!(6);
@@ -405,7 +405,7 @@ mod tests {
                     str::parse(second_part).expect("Second part of output must be a number.");
                 Coordinate(first_part, second_part)
             } else {
-                ID(first_part)
+                ID(first_part.try_into().unwrap())
             }
         });
         for (input, output) in examples {
