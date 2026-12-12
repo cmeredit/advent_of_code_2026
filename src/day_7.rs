@@ -1,4 +1,4 @@
-use crate::day_7::Instruction::{Absolute, Between, Relative};
+use crate::day_7::Instruction::{Absolute, Between, Extend, Relative};
 use crate::{ProblemPart, create_problem_boilerplate};
 use anyhow::{Context, bail};
 use std::collections::{HashMap, HashSet};
@@ -25,6 +25,8 @@ enum Instruction {
     Absolute(Location),
     Relative(Offset, String),
     Between(String, String),
+    // A: Between(C, D) <=> D: Extend(C, A) <=> C: Extend(D, A)
+    Extend(String, String),
 }
 
 fn parse_pair(input: &str) -> anyhow::Result<(isize, isize)> {
@@ -142,13 +144,31 @@ impl LocationManager {
                         &Relative((-x, -y), label.to_string()),
                     );
                 }
-                // Don't worry about how to deal with betweens for now
-                Between(_, _) => {}
+                // Okay, we're ready to deal with a between.
+                Between(v, w) => {
+                    // Insert both "Extend"s that correspond to the "Between"
+                    // label: Between(v, w)
+                    // <=> w: Extend(v, label)
+                    // <=> v: Extend(w, label)
+                    Self::try_insert(
+                        &mut instructions,
+                        &v[..],
+                        &Extend(w.clone(), label.to_string()),
+                    );
+                    Self::try_insert(
+                        &mut instructions,
+                        &w[..],
+                        &Extend(v.clone(), label.to_string()),
+                    );
+                }
                 // Don't infer anything else from an "Absolute"
                 // God forbid we freaking have to worry about matching absolutes.
                 // E.g. "A=(1, 1)", "B=(1, 1)", so "A=B"
                 // Oh my god, it better not make me fill in a "Relative" for every pair of absolutes
                 // Actually, is that such a bad idea? Hmm.....
+                //
+                // Yes, it is such a bad idea. The only way to make one of these "Equals" instances
+                // is to know the actual values of both components.
                 _ => {}
             }
         });
@@ -183,6 +203,13 @@ impl LocationManager {
                 let (x_w, y_w) = self.compute_location(w.clone(), expanded_context)?;
 
                 Ok(((x_v + x_w) / 2, (y_v + y_w) / 2))
+            }
+            Extend(v, w) => {
+                let (x_v, y_v) = self.compute_location(v.clone(), expanded_context)?;
+                let (x_w, y_w) = self.compute_location(w.clone(), expanded_context)?;
+
+                // Extend(v, w) = v + 2(w-v) = 2w - v
+                Ok((2 * x_w - x_v, 2 * y_w - y_v))
             }
         }
     }
