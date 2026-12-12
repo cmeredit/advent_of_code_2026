@@ -32,7 +32,7 @@ pub(crate) mod tests {
             .collect()
     }
 
-    pub fn test_examples<P: ProblemParameters, S: ProblemSolution<P>>(part: ProblemPart) {
+    pub fn test_examples<P: ProblemParameters, S: ProblemSolution<P, usize>>(part: ProblemPart) {
         let filename = &format!("resources/day_{}/part {} examples.txt", P::get_day(), part);
         let examples = get_examples(filename);
         for (input, output) in examples {
