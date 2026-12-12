@@ -178,10 +178,51 @@ fn solve(input: String, _parameters: Parameters) -> anyhow::Result<OutputType> {
     Ok(OutputType::ID(max_index + 1))
 }
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 pub enum OutputType {
     ID(usize),
     Coordinate(usize, usize),
 }
 // type OutputType = Either;
 create_problem_boilerplate!(6);
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::day_6::OutputType::{Coordinate, ID};
+    use crate::io_util::tests::{get_examples, test_examples};
+
+    fn test_p6_examples<P: ProblemParameters, S: ProblemSolution<P, OutputType>>(
+        part: ProblemPart,
+    ) {
+        let filename = &format!("resources/day_{}/part {} examples.txt", P::get_day(), part);
+        let examples = get_examples(filename, |x| {
+            let mut output_parts = x.split(",");
+            let first_part = output_parts
+                .next()
+                .map(|inner| str::parse(inner).expect("Example output must start with a number."))
+                .expect("Example output must have at least one part.");
+
+            // If the example has a second part, then it's a Coordinate output. Otherwise, it's just an ID.
+            if let Some(second_part) = output_parts.next() {
+                let second_part =
+                    str::parse(second_part).expect("Second part of output must be a number.");
+                Coordinate(first_part, second_part)
+            } else {
+                ID(first_part)
+            }
+        });
+        for (input, output) in examples {
+            assert_eq!(S::solve(input, P::from_part(part.clone())).unwrap(), output);
+        }
+    }
+
+    #[test]
+    fn pt1_examples() {
+        test_p6_examples::<Parameters, Solution>(ProblemPart::One);
+    }
+    #[test]
+    fn pt2_examples() {
+        test_p6_examples::<Parameters, Solution>(ProblemPart::Two);
+    }
+}
