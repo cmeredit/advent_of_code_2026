@@ -258,7 +258,169 @@ fn mark_edge_distances(graph: &mut [Node]) {
 // linear transformation.
 // We first translate our arbitrary grid so that light 1 is at the origin, apply that linear
 // transformation, and then apply the translation to position light 1 correctly.
-fn assign_arbitrary_coordinates(graph: &mut [Node]) {}
+fn assign_arbitrary_coordinates(graph: &mut [Node]) {
+    // Get the index of a corner node
+    // println!("Finding a corner node.");
+    let mut corner_index = 0usize;
+    for node_index in 0..graph.len() {
+        if graph.get(node_index).unwrap().neighbors.len() == 2 {
+            corner_index = node_index;
+            break;
+        }
+    }
+
+    // println!("Choosing 'x' and 'y' neighbors.");
+    // Get the indices of the 2 neighbors of our corner.
+    // It doesn't matter which one we call "x" and which one we call "y"
+    let mut x_neighbor;
+    let mut y_neighbor;
+    {
+        let corner = graph.get_mut(corner_index).unwrap();
+        corner.coordinates = Some((0, 0));
+        let mut neighbors = corner.neighbors.iter();
+        x_neighbor = *neighbors.next().unwrap();
+        y_neighbor = *neighbors.next().unwrap();
+    }
+
+    // println!("Assigning coordinates to the bottom edge.");
+    // Assign coordinates to everything on the bottom (y=0) edge
+    let mut x = 1isize;
+    // Loop until we get to the next corner.
+    loop {
+        // Update the current node
+        {
+            let current_node = graph.get_mut(x_neighbor - 1).unwrap();
+            current_node.coordinates = Some((x, 0));
+            x += 1;
+        }
+        // Find the next node
+        // To do this, we examine the neighbors, and find one that lacks coordinates and
+        // is on the edge
+        //
+        // Alternatively, if we're at another corner, we're done!
+        let current_node = graph.get(x_neighbor - 1).unwrap();
+        let neighbors = &current_node.neighbors;
+
+        // We're at a corner, so there is nowhere else to go!
+        if neighbors.iter().count() == 2 {
+            break;
+        }
+
+        x_neighbor = *neighbors
+            .iter()
+            .find(|neighbor_id| {
+                let neighbor = graph.get(**neighbor_id - 1).unwrap();
+                neighbor.coordinates.is_none() && neighbor.neighbors.len() < 4
+            })
+            .unwrap();
+    }
+
+    // println!("Assigning coordinates to the left edge.");
+    // Assign coordinates to everything on the left (x=0) edge
+    let mut y = 1isize;
+    // Loop until we get to the next corner.
+    loop {
+        // Update the current node
+        {
+            let current_node = graph.get_mut(y_neighbor - 1).unwrap();
+            current_node.coordinates = Some((0, y));
+            y += 1;
+        }
+        // Find the next node
+        // To do this, we examine the neighbors, and find one that lacks coordinates and
+        // is on the edge
+        //
+        // Alternatively, if we're at another corner, we're done!
+        let current_node = graph.get(y_neighbor - 1).unwrap();
+        let neighbors = &current_node.neighbors;
+
+        // We're at a corner, so there is nowhere else to go!
+        if neighbors.iter().count() == 2 {
+            break;
+        }
+
+        y_neighbor = *neighbors
+            .iter()
+            .find(|neighbor_id| {
+                let neighbor = graph.get(**neighbor_id - 1).unwrap();
+                neighbor.coordinates.is_none() && neighbor.neighbors.len() < 4
+            })
+            .unwrap();
+    }
+
+    // println!("Graph after marking edges:");
+    // for node_index in 0..graph.len() {
+    //     println!("{}: {:?}", node_index + 1, graph.get(node_index).unwrap());
+    // }
+    // panic!();
+    // println!("Filling in the interior coordinates.");
+    // let num_nodes_to_fill: f64 = graph.len() as f64;
+    // let mut num_nodes_filled = 0f64;
+    // Now that we have edges, we can guarantee that the whole grid will eventually be filled.
+    // I'm going to do this like an idiot, and just loop over the whole grid until everything is
+    // filled
+    //
+    // It would be much better to maintain a queue of nodes that can have their coordinates filled.
+    // That would take us from O(n^2) to O(n).
+    //
+    // I've dug myself so deep at this point that I just want to get through this problem, though.
+    loop {
+        // What the hell! It turns out that not all IDs are actually connected to anything! 1681-2025 don't actually exist!
+        // If we had actually validated IDs <-> indices, we would have noticed this.
+        // Also, if we had actually gone with the queue approach, we wouldn't have been stuck in this infinite loop.
+        //
+        // I guess we'll just ignore those isolated, nonexistent, nodes :(
+        let mut empty_node_found = false;
+
+        // For each empty node in the graph, try to fill its coordinates
+        for node_index in 0..graph.len() {
+            let node = graph.get(node_index).unwrap();
+            if node.coordinates.is_none() && !node.neighbors.is_empty() {
+                empty_node_found = true;
+
+                // Check whether we can determine the coordinates of this node.
+                let neighbors_with_coordinates: Vec<usize> = node
+                    .neighbors
+                    .iter()
+                    .filter(|neighbor| graph.get(**neighbor - 1).unwrap().coordinates.is_some())
+                    .copied()
+                    .collect();
+
+                // Loop invariant (trust me lel): If an empty node has 2 full neighbors, they're in different directions
+                if neighbors_with_coordinates.len() == 2 {
+                    // num_nodes_filled += 1f64;
+                    let n1 = graph
+                        .get(neighbors_with_coordinates.first().unwrap() - 1)
+                        .unwrap();
+                    let n2 = graph
+                        .get(neighbors_with_coordinates.get(1).unwrap() - 1)
+                        .unwrap();
+
+                    let (x1, y1) = n1.coordinates.unwrap();
+                    let (x2, y2) = n2.coordinates.unwrap();
+
+                    // Now it's safe to get a mutable ref to the node!
+                    let node = graph.get_mut(node_index).unwrap();
+                    // If x1 < x2, then n1 is the "left" node and n2 is the "lower" node
+                    if x1 < x2 {
+                        // Take the lower x and left y
+                        node.coordinates = Some((x2, y1));
+                    } else {
+                        // Otherwise, n1 is the "lower" node and n2 is the "left" node
+                        // Take the lower x and left y
+                        node.coordinates = Some((x1, y2));
+                    }
+                }
+            }
+        }
+
+        // println!("Done filling {}/{} nodes! ({})", num_nodes_filled, num_nodes_to_fill, num_nodes_filled / num_nodes_to_fill);
+
+        if !empty_node_found {
+            break;
+        }
+    }
+}
 
 fn translate_grid(graph: &mut [Node], translation: (isize, isize)) {
     for node_index in 0..graph.len() {
