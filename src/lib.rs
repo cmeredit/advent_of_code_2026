@@ -1,6 +1,6 @@
 use crate::io_util::get_input;
 use anyhow::{Context, bail};
-use std::fmt::{Display, Formatter};
+use std::fmt::{Debug, Display, Formatter};
 
 mod day_1;
 mod day_10;
@@ -96,16 +96,16 @@ trait ProblemParameters {
     fn from_part(part: ProblemPart) -> Self;
 }
 
-trait ProblemSolution<T: ProblemParameters> {
-    fn solve(input: String, parameters: T) -> anyhow::Result<usize>;
-    fn solve_part(part: ProblemPart) -> anyhow::Result<usize> {
+trait ProblemSolution<T: ProblemParameters, U: Debug> {
+    fn solve(input: String, parameters: T) -> anyhow::Result<U>;
+    fn solve_part(part: ProblemPart) -> anyhow::Result<U> {
         Self::solve(T::get_input()?, T::from_part(part))
     }
 
     fn run(part: ProblemPart) -> anyhow::Result<()> {
         Self::solve_part(part).map(|result| {
             // Consume the computed value here.
-            println!("Result: {}", result);
+            println!("Result: {:?}", result);
         })
     }
 }
@@ -130,8 +130,8 @@ macro_rules! problem {
 
         pub struct Solution {}
 
-        impl ProblemSolution<Parameters> for Solution {
-            fn solve(input: String, parameters: Parameters) -> anyhow::Result<usize> {
+        impl ProblemSolution<Parameters, OutputType> for Solution {
+            fn solve(input: String, parameters: Parameters) -> anyhow::Result<OutputType> {
                 solve(input, parameters)
             }
         }
