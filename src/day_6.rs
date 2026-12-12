@@ -36,6 +36,7 @@ fn from_part(part: ProblemPart) -> Parameters {
 #[derive(Clone, Debug)]
 struct Node {
     edge_distance: Option<usize>,
+    coordinates: Option<LightCoordinate>,
     neighbors: HashSet<usize>,
 }
 
@@ -43,6 +44,7 @@ impl Node {
     fn new() -> Node {
         Node {
             edge_distance: None,
+            coordinates: None,
             neighbors: HashSet::new(),
         }
     }
@@ -117,7 +119,7 @@ fn parse_graph(input: &str) -> anyhow::Result<Vec<Node>> {
 //
 // To be fair, it does have an Either<U, V> enum, but the problem remains!
 type LightID = usize;
-type LightCoordinate = (usize, usize);
+type LightCoordinate = (isize, isize);
 type LightPlacement = (LightID, LightCoordinate);
 type OrientationTarget = (Vec<LightPlacement>, LightID);
 
@@ -164,11 +166,11 @@ fn parse_input(
 
                         coordinate_part.and_then(|coordinate_string| {
                             let mut coordinates = coordinate_string.split(",");
-                            let x: anyhow::Result<usize> = coordinates
+                            let x: anyhow::Result<isize> = coordinates
                                 .next()
                                 .context("Missing x coordinate")
                                 .and_then(|t| str::parse(t).context("x coordinate is invalid."));
-                            let y: anyhow::Result<usize> = coordinates
+                            let y: anyhow::Result<isize> = coordinates
                                 .next()
                                 .context("Missing y coordinate")
                                 .and_then(|t| str::parse(t).context("y coordinate is invalid."));
