@@ -1,11 +1,13 @@
 use crate::{ProblemPart, create_problem_boilerplate};
-use anyhow::Context;
+use anyhow::{bail, Context};
 use std::collections::HashSet;
 
-pub struct Parameters {}
+pub struct Parameters {
+    part: ProblemPart,
+}
 
-fn from_part(_part: ProblemPart) -> Parameters {
-    Parameters {}
+fn from_part(part: ProblemPart) -> Parameters {
+    Parameters {part}
 }
 
 // Unfortunately, I'm on vacation and have to hop on a train soon, so I can't really
@@ -78,8 +80,7 @@ fn get_num_nodes(input: &str) -> anyhow::Result<usize> {
     result.context("Input has no max ID!")
 }
 
-// Given the input string, initializes all the nodes and hooks them together.
-fn parse_input(input: &str) -> anyhow::Result<Vec<Node>> {
+fn parse_graph(input: &str) -> anyhow::Result<Vec<Node>> {
     let num_nodes = get_num_nodes(input)?;
     let mut graph = vec![Node::new(); num_nodes];
 
@@ -107,6 +108,21 @@ fn parse_input(input: &str) -> anyhow::Result<Vec<Node>> {
         }
     });
     Ok(graph)
+}
+
+// (ID, Coordinate)
+type Placement = (usize, (usize, usize));
+
+// Given the input string, initializes all the nodes and hooks them together.
+// Part 2 also specifies the coordinates of certain lights, so we need to deal with that too.
+fn parse_input(input: &str, problem_part: ProblemPart) -> anyhow::Result<(Vec<Node>, Option<Vec<Placement>>)> {
+    match problem_part {
+        ProblemPart::One => {parse_graph(input).map(|graph| (graph, None))}
+        ProblemPart::Two => {
+            bail!("Unimplemented")
+        }
+    }
+
 }
 
 fn mark_edge_distances(graph: &mut [Node]) {
@@ -156,8 +172,9 @@ fn mark_edge_distances(graph: &mut [Node]) {
     }
 }
 
-fn solve(input: String, _parameters: Parameters) -> anyhow::Result<OutputType> {
-    let mut graph = parse_input(&input[..])?;
+fn solve(input: String, parameters: Parameters) -> anyhow::Result<OutputType> {
+    let parsed = parse_input(&input[..], parameters.part)?;
+    let mut graph = parsed.0;
     mark_edge_distances(&mut graph);
 
     // We can do something more clever with a max_by, but for sake of my melted brain, I'm going
