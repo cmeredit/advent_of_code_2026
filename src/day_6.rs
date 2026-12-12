@@ -280,7 +280,7 @@ fn place_grid(graph: &mut [Node], orientation_info: Vec<LightPlacement>) -> anyh
     let (id1, (x1, y1)) = orientation_info
         .first()
         .context("Missing placement info.")?;
-    let (_, (x2, y2)) = orientation_info.get(1).context("Missing placement info.")?;
+    let (id2, (x2, y2)) = orientation_info.get(1).context("Missing placement info.")?;
     // let (id3, (x3, y3)) = orientation_info.get(2).context("Missing placement info.")?;
 
     let base_node = graph
@@ -295,7 +295,10 @@ fn place_grid(graph: &mut [Node], orientation_info: Vec<LightPlacement>) -> anyh
 
     // Apply some unitary linear transformation.
     // Or if we aren't being pretentious, maybe rotate/reflect the grid
-    let (x2_initial, y2_initial) = get_node_coordinates(graph, id1)?;
+    let (x2_initial, y2_initial) = get_node_coordinates(graph, id2)?;
+    // println!("Graph: {:?}", graph);
+    // println!("id1: {}", id2);
+    // println!("Second point coordinates: ({}, {})", x2_initial, y2_initial);
     // let (x3_initial, y3_initial) = get_node_coordinates(graph, id1)?;
 
     // If we weren't using isize types, I would just hit this with the good ol change of basis
@@ -308,7 +311,7 @@ fn place_grid(graph: &mut [Node], orientation_info: Vec<LightPlacement>) -> anyh
     // Moreover, the reference points are interior, non-diagonal, points.
     let (x2_target, y2_target) = (*x2 - *x1, *y2 - *y1);
     // Non-diagonal = "we can tell x from y from their absolute values"
-    let should_interchange = x2_initial.abs() == x2_target.abs();
+    let should_interchange = x2_initial.abs() != x2_target.abs();
     let x_scalar = if !should_interchange {
         x2_target / x2_initial
     } else {
