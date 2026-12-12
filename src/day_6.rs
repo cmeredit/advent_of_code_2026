@@ -110,14 +110,30 @@ fn parse_graph(input: &str) -> anyhow::Result<Vec<Node>> {
     Ok(graph)
 }
 
-// (ID, Coordinate)
-type Placement = (usize, (usize, usize));
+// I'm very weirded out by my OutputType enum paired with these types.
+// Rust doesn't seem to have an Either type, which is what I'm really going for.
+// But you can't use an enum member as a type!
+//
+// To be fair, it does have an Either<U, V> enum, but the problem remains!
+type LightID = usize;
+type LightCoordinate = (usize, usize);
+type Placement = (LightID, LightCoordinate);
 
 // Given the input string, initializes all the nodes and hooks them together.
 // Part 2 also specifies the coordinates of certain lights, so we need to deal with that too.
-fn parse_input(input: &str, problem_part: ProblemPart) -> anyhow::Result<(Vec<Node>, Option<Vec<Placement>>)> {
+fn parse_input(
+    input: &str,
+    problem_part: ProblemPart,
+) -> anyhow::Result<(Vec<Node>, Option<(Vec<Placement>, LightID)>)> {
+
+    let mut input_parts = input.split(";\n");
+    let graph_input = input_parts.next().context("Input should be nonempty.")?;
+    let graph = parse_graph(graph_input)?;
+
     match problem_part {
-        ProblemPart::One => {parse_graph(input).map(|graph| (graph, None))}
+        // For part one, we don't care about the rest of the input
+        ProblemPart::One => Ok((graph, None)),
+        // For part two, we need to get some additional details
         ProblemPart::Two => {
             bail!("Unimplemented")
         }
