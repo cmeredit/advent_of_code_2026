@@ -1,4 +1,4 @@
-use crate::{ProblemPart, problem};
+use crate::{ProblemPart, create_problem_boilerplate, set_up_example_tests};
 use anyhow::{Context, bail};
 use std::collections::HashSet;
 
@@ -257,8 +257,9 @@ fn solve(input: String, parameters: Parameters) -> anyhow::Result<usize> {
     Ok(results.iter().sum())
 }
 
-problem!(5);
 type OutputType = usize;
+create_problem_boilerplate!(5);
+set_up_example_tests!(5);
 
 #[cfg(test)]
 mod other_tests {

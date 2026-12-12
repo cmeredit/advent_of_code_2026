@@ -1,4 +1,4 @@
-use crate::{ProblemPart, problem};
+use crate::{ProblemPart, create_problem_boilerplate, set_up_example_tests};
 use anyhow::Context;
 use std::cmp::min;
 
@@ -154,5 +154,6 @@ fn solve(input: String, parameters: Parameters) -> anyhow::Result<usize> {
     Ok(square_counter)
 }
 
-problem!(3);
 type OutputType = usize;
+create_problem_boilerplate!(3);
+set_up_example_tests!(3);

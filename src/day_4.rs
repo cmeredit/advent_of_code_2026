@@ -1,4 +1,4 @@
-use crate::{ProblemPart, problem};
+use crate::{ProblemPart, create_problem_boilerplate, set_up_example_tests};
 
 pub struct Parameters {
     remove_newlines: bool,
@@ -125,5 +125,6 @@ fn solve(input: String, parameters: Parameters) -> anyhow::Result<usize> {
     Ok(result)
 }
 
-problem!(4);
 type OutputType = usize;
+create_problem_boilerplate!(4);
+set_up_example_tests!(4);

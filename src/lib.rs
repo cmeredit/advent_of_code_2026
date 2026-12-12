@@ -113,7 +113,7 @@ trait ProblemSolution<T: ProblemParameters, U: Debug> {
 // Sets up the "natural" implementations of ProblemParameters, ProblemSolution, and tests
 // This way, we can just program `solve` and `from_part`, and not use all that other boilerplate
 #[macro_export]
-macro_rules! problem {
+macro_rules! create_problem_boilerplate {
     ($x:expr) => {
         use $crate::ProblemParameters;
         use $crate::ProblemSolution;
@@ -135,7 +135,12 @@ macro_rules! problem {
                 solve(input, parameters)
             }
         }
+    };
+}
 
+#[macro_export]
+macro_rules! set_up_example_tests {
+    ($x:expr) => {
         #[cfg(test)]
         mod tests {
             use super::*;

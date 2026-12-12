@@ -1,4 +1,4 @@
-use crate::{ProblemPart, problem};
+use crate::{ProblemPart, create_problem_boilerplate, set_up_example_tests};
 use anyhow::Context;
 use std::cmp::Ordering;
 
@@ -74,5 +74,6 @@ fn solve(input: String, parameters: Parameters) -> anyhow::Result<usize> {
     Ok(total_distance)
 }
 
-problem!(2);
 type OutputType = usize;
+create_problem_boilerplate!(2);
+set_up_example_tests!(2);

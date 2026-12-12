@@ -1,4 +1,4 @@
-use crate::{ProblemPart, problem};
+use crate::{ProblemPart, create_problem_boilerplate};
 use anyhow::{Context, bail};
 use std::collections::HashSet;
 
@@ -178,9 +178,10 @@ fn solve(input: String, parameters: Parameters) -> anyhow::Result<OutputType> {
     Ok(OutputType::ID(max_index + 1))
 }
 
-problem!(6);
 #[derive(Debug)]
 pub enum OutputType {
     ID(usize),
     Coordinate(usize, usize),
 }
+// type OutputType = Either;
+create_problem_boilerplate!(6);

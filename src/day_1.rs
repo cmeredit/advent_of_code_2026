@@ -1,4 +1,4 @@
-use crate::{ProblemPart, problem};
+use crate::{ProblemPart, create_problem_boilerplate, set_up_example_tests};
 use anyhow::Context;
 use std::cmp::Ordering;
 use std::collections::HashMap;
@@ -46,5 +46,6 @@ fn solve(input: String, parameters: Parameters) -> anyhow::Result<usize> {
     Ok(id_acc)
 }
 
-problem!(1);
 type OutputType = usize;
+create_problem_boilerplate!(1);
+set_up_example_tests!(1);

@@ -1,4 +1,4 @@
-use crate::{ProblemPart, problem};
+use crate::{ProblemPart, create_problem_boilerplate};
 use anyhow::bail;
 
 pub struct Parameters {}
@@ -11,5 +11,5 @@ fn solve(input: String, parameters: Parameters) -> anyhow::Result<usize> {
     bail!("Unimplemented!");
 }
 
-problem!(10);
 type OutputType = usize;
+create_problem_boilerplate!(10);
