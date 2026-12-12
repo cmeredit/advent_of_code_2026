@@ -138,7 +138,6 @@ fn parse_input(
             bail!("Unimplemented")
         }
     }
-
 }
 
 fn mark_edge_distances(graph: &mut [Node]) {
@@ -223,7 +222,7 @@ create_problem_boilerplate!(6);
 mod tests {
     use super::*;
     use crate::day_6::OutputType::{Coordinate, ID};
-    use crate::io_util::tests::{get_examples, test_examples};
+    use crate::io_util::tests::get_examples;
 
     fn test_p6_examples<P: ProblemParameters, S: ProblemSolution<P, OutputType>>(
         part: ProblemPart,
