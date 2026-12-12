@@ -1,3 +1,4 @@
+use crate::day_6::OutputType::Coordinate;
 use crate::{ProblemPart, create_problem_boilerplate};
 use anyhow::{Context, bail};
 use std::collections::HashSet;
@@ -246,24 +247,35 @@ fn mark_edge_distances(graph: &mut [Node]) {
 fn solve(input: String, parameters: Parameters) -> anyhow::Result<OutputType> {
     let parsed = parse_input(&input[..], &parameters.part)?;
     let mut graph = parsed.0;
-    mark_edge_distances(&mut graph);
 
-    // We can do something more clever with a max_by, but for sake of my melted brain, I'm going
-    // to just iterate over the collection and keep track of the max.
-    // Just trust me :sob:
-    let mut max = graph.first().unwrap().edge_distance.unwrap();
-    let mut max_index: usize = 0;
-    // Skip the first!
-    for node_index in 1..graph.len() {
-        let candidate = graph.get(node_index).unwrap().edge_distance.unwrap();
-        if candidate > max {
-            max = candidate;
-            max_index = node_index;
+    match parameters.part {
+        // In part 1, we need to find the ID of the center light
+        ProblemPart::One => {
+            mark_edge_distances(&mut graph);
+
+            // We can do something more clever with a max_by, but for sake of my melted brain, I'm going
+            // to just iterate over the collection and keep track of the max.
+            // Just trust me :sob:
+            let mut max = graph.first().unwrap().edge_distance.unwrap();
+            let mut max_index: usize = 0;
+            // Skip the first!
+            for node_index in 1..graph.len() {
+                let candidate = graph.get(node_index).unwrap().edge_distance.unwrap();
+                if candidate > max {
+                    max = candidate;
+                    max_index = node_index;
+                }
+            }
+
+            // Return the name of the node, not its index.
+            Ok(OutputType::ID(max_index + 1))
+        }
+        // In part 2, we need to return the coordinates of a target light given orientation info
+        ProblemPart::Two => {
+            bail!("Unimplemented!")
+            //Ok(Coordinate(12, 22))
         }
     }
-
-    // Return the name of the node, not its index.
-    Ok(OutputType::ID(max_index + 1))
 }
 
 #[derive(Debug, PartialEq)]
