@@ -1,10 +1,10 @@
 use crate::{ProblemPart, create_problem_boilerplate};
-use anyhow::{Context, bail};
+use anyhow::Context;
 use std::collections::HashSet;
 
 pub struct Parameters {}
 
-fn from_part(part: ProblemPart) -> Parameters {
+fn from_part(_part: ProblemPart) -> Parameters {
     Parameters {}
 }
 
@@ -156,7 +156,7 @@ fn mark_edge_distances(graph: &mut [Node]) {
     }
 }
 
-fn solve(input: String, parameters: Parameters) -> anyhow::Result<OutputType> {
+fn solve(input: String, _parameters: Parameters) -> anyhow::Result<OutputType> {
     let mut graph = parse_input(&input[..])?;
     mark_edge_distances(&mut graph);
 

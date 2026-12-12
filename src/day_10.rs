@@ -3,11 +3,11 @@ use anyhow::bail;
 
 pub struct Parameters {}
 
-fn from_part(part: ProblemPart) -> Parameters {
+fn from_part(_part: ProblemPart) -> Parameters {
     Parameters {}
 }
 
-fn solve(input: String, parameters: Parameters) -> anyhow::Result<usize> {
+fn solve(_input: String, _parameters: Parameters) -> anyhow::Result<usize> {
     bail!("Unimplemented!");
 }
 
