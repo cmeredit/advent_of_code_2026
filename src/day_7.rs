@@ -1,6 +1,7 @@
-use std::collections::HashMap;
+use crate::day_7::Instruction::{Absolute, Between, Relative};
 use crate::{ProblemPart, create_problem_boilerplate};
-use anyhow::bail;
+use anyhow::{Context, bail};
+use std::collections::HashMap;
 
 pub struct Parameters {}
 
@@ -94,24 +95,71 @@ struct LocationManager {
 }
 
 impl LocationManager {
-
     // input: \n separated list of labeled instructions
     fn new(input: &str) -> LocationManager {
-        todo!()
+        let mut instructions: HashMap<String, Instruction> = HashMap::new();
+
+        input.split("\n").for_each(|labeled_instruction| {
+            let first_space = labeled_instruction
+                .find(" ")
+                .expect("Input should have a label followed by a space.");
+            let label = &labeled_instruction[..first_space];
+            let instruction = &labeled_instruction[first_space + 4..];
+            let instruction = parse_instruction(instruction).unwrap();
+            instructions.insert(label.to_string(), instruction);
+        });
+
+        LocationManager {
+            instructions,
+            location_cache: HashMap::new(),
+        }
     }
 
-    fn compute_location(&mut self, location: String) -> Location {
-        todo!()
+    fn evaluate_instruction(&mut self, instruction: &Instruction) -> Location {
+        match instruction {
+            Absolute((x, y)) => {(*x, *y)}
+            Relative((x_off, y_off), label) => {
+                let (x, y) = self.compute_location(label.clone());
+                (x + x_off, y + y_off)
+            }
+            Between(v, w) => {
+
+                let (x_v, y_v) = self.compute_location(v.clone());
+                let (x_w, y_w) = self.compute_location(w.clone());
+
+                ((x_v + x_w) / 2, (y_v + y_w) / 2)
+
+            }
+        }
     }
 
+    fn compute_location(&mut self, label: String) -> Location {
+
+        // If we've already computed this location, just fetch it
+        if let Some(cached_loc) = self.location_cache.get(&label) {
+            return *cached_loc;
+        }
+
+        // Otherwise, we need to compute the value, cache it, and return it.
+        let instruction = (*self.instructions.get(&label).unwrap()).clone();
+
+        let location = self.evaluate_instruction(&instruction);
+
+        self.location_cache.insert(label, location);
+
+        location
+    }
 }
 
 fn solve(input: String, _parameters: Parameters) -> anyhow::Result<Location> {
-
     let mut location_manager = LocationManager::new(&input[..]);
 
-    Ok(location_manager.compute_location("SHOVEL".parse().unwrap()))
+    println!("Location manager:");
+    for (label, instruction) in &location_manager.instructions {
+        println!("{}: {:?}", label, instruction);
+    }
 
+    Ok(location_manager.compute_location("SHOVEL".parse().unwrap()))
 }
 
 type OutputType = Location;
@@ -119,15 +167,17 @@ create_problem_boilerplate!(7);
 
 #[cfg(test)]
 mod tests {
-    use crate::io_util::tests::get_examples;
     use super::*;
+    use crate::io_util::tests::get_examples;
 
     fn test_examples<P: ProblemParameters, S: ProblemSolution<P, Location>>(part: ProblemPart) {
         let filename = &format!("resources/day_{}/part {} examples.txt", P::get_day(), part);
         let examples = get_examples(filename, |x| {
             let mut parts = x.split(",");
-            let x: isize = str::parse(parts.next().expect("There should be an x coordinate")).expect("x should be a number");
-            let y: isize = str::parse(parts.next().expect("There should be a y coordinate")).expect("y should be a number");
+            let x: isize = str::parse(parts.next().expect("There should be an x coordinate"))
+                .expect("x should be a number");
+            let y: isize = str::parse(parts.next().expect("There should be a y coordinate"))
+                .expect("y should be a number");
             (x, y)
         });
         for (input, output) in examples {
