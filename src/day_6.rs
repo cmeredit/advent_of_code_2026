@@ -1,5 +1,5 @@
 use crate::{ProblemPart, create_problem_boilerplate};
-use anyhow::{bail, Context};
+use anyhow::{Context, bail};
 use std::collections::HashSet;
 
 pub struct Parameters {
@@ -7,7 +7,7 @@ pub struct Parameters {
 }
 
 fn from_part(part: ProblemPart) -> Parameters {
-    Parameters {part}
+    Parameters { part }
 }
 
 // Unfortunately, I'm on vacation and have to hop on a train soon, so I can't really
