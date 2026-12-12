@@ -3,10 +3,19 @@ use crate::{ProblemPart, create_problem_boilerplate};
 use anyhow::{Context, bail};
 use std::collections::HashMap;
 
-pub struct Parameters {}
+pub struct Parameters {
+    target_label: String,
+}
 
-fn from_part(_part: ProblemPart) -> Parameters {
-    Parameters {}
+fn from_part(part: ProblemPart) -> Parameters {
+    match part {
+        ProblemPart::One => Parameters {
+            target_label: "SHOVEL".to_string(),
+        },
+        ProblemPart::Two => Parameters {
+            target_label: "X".to_string(),
+        },
+    }
 }
 
 type Location = (isize, isize);
@@ -156,7 +165,7 @@ fn solve(input: String, _parameters: Parameters) -> anyhow::Result<Location> {
         println!("{}: {:?}", label, instruction);
     }
 
-    Ok(location_manager.compute_location("SHOVEL".parse().unwrap()))
+    Ok(location_manager.compute_location(_parameters.target_label.parse().unwrap()))
 }
 
 type OutputType = Location;
