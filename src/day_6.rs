@@ -124,7 +124,7 @@ type OrientationTarget = (Vec<LightPlacement>, LightID);
 // Part 2 also specifies the coordinates of certain lights, so we need to deal with that too.
 fn parse_input(
     input: &str,
-    problem_part: ProblemPart,
+    problem_part: &ProblemPart,
 ) -> anyhow::Result<(Vec<Node>, Option<OrientationTarget>)> {
     let mut input_parts = input.split("|\n");
     let graph_input = input_parts.next().context("Input should be nonempty.")?;
@@ -244,7 +244,7 @@ fn mark_edge_distances(graph: &mut [Node]) {
 }
 
 fn solve(input: String, parameters: Parameters) -> anyhow::Result<OutputType> {
-    let parsed = parse_input(&input[..], parameters.part)?;
+    let parsed = parse_input(&input[..], &parameters.part)?;
     let mut graph = parsed.0;
     mark_edge_distances(&mut graph);
 
