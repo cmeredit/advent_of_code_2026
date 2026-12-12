@@ -117,24 +117,21 @@ impl LocationManager {
 
     fn evaluate_instruction(&mut self, instruction: &Instruction) -> Location {
         match instruction {
-            Absolute((x, y)) => {(*x, *y)}
+            Absolute((x, y)) => (*x, *y),
             Relative((x_off, y_off), label) => {
                 let (x, y) = self.compute_location(label.clone());
                 (x + x_off, y + y_off)
             }
             Between(v, w) => {
-
                 let (x_v, y_v) = self.compute_location(v.clone());
                 let (x_w, y_w) = self.compute_location(w.clone());
 
                 ((x_v + x_w) / 2, (y_v + y_w) / 2)
-
             }
         }
     }
 
     fn compute_location(&mut self, label: String) -> Location {
-
         // If we've already computed this location, just fetch it
         if let Some(cached_loc) = self.location_cache.get(&label) {
             return *cached_loc;
