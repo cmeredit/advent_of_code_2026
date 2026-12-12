@@ -1,7 +1,7 @@
 use crate::day_7::Instruction::{Absolute, Between, Relative};
 use crate::{ProblemPart, create_problem_boilerplate};
 use anyhow::{Context, bail};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 pub struct Parameters {
     target_label: String,
@@ -20,7 +20,7 @@ fn from_part(part: ProblemPart) -> Parameters {
 
 type Location = (isize, isize);
 type Offset = (isize, isize);
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Eq, Hash, PartialEq)]
 enum Instruction {
     Absolute(Location),
     Relative(Offset, String),
@@ -99,14 +99,30 @@ fn parse_instruction(input: &str) -> anyhow::Result<Instruction> {
 }
 
 struct LocationManager {
-    instructions: HashMap<String, Instruction>,
+    instructions: HashMap<String, HashSet<Instruction>>,
     location_cache: HashMap<String, Location>,
 }
 
 impl LocationManager {
+    fn try_insert(
+        instructions: &mut HashMap<String, HashSet<Instruction>>,
+        label: &str,
+        instruction: &Instruction,
+    ) {
+        // If we've already found instructions for this label, add to the existing list
+        if let Some(instruction_set) = instructions.get_mut(label) {
+            instruction_set.insert(instruction.clone());
+        } else {
+            // otherwise, make a new set of instructions
+            let mut instruction_set = HashSet::new();
+            instruction_set.insert(instruction.clone());
+            instructions.insert(label.to_string(), instruction_set);
+        }
+    }
+
     // input: \n separated list of labeled instructions
     fn new(input: &str) -> LocationManager {
-        let mut instructions: HashMap<String, Instruction> = HashMap::new();
+        let mut instructions: HashMap<String, HashSet<Instruction>> = HashMap::new();
 
         input.split("\n").for_each(|labeled_instruction| {
             let first_space = labeled_instruction
@@ -115,7 +131,26 @@ impl LocationManager {
             let label = &labeled_instruction[..first_space];
             let instruction = &labeled_instruction[first_space + 4..];
             let instruction = parse_instruction(instruction).unwrap();
-            instructions.insert(label.to_string(), instruction);
+
+            Self::try_insert(&mut instructions, label, &instruction);
+
+            match instruction {
+                Relative((x, y), other_label) => {
+                    Self::try_insert(
+                        &mut instructions,
+                        &other_label[..],
+                        &Relative((-x, -y), label.to_string()),
+                    );
+                }
+                // Don't worry about how to deal with betweens for now
+                Between(_, _) => {}
+                // Don't infer anything else from an "Absolute"
+                // God forbid we freaking have to worry about matching absolutes.
+                // E.g. "A=(1, 1)", "B=(1, 1)", so "A=B"
+                // Oh my god, it better not make me fill in a "Relative" for every pair of absolutes
+                // Actually, is that such a bad idea? Hmm.....
+                _ => {}
+            }
         });
 
         LocationManager {
@@ -124,36 +159,82 @@ impl LocationManager {
         }
     }
 
-    fn evaluate_instruction(&mut self, instruction: &Instruction) -> Location {
+    fn evaluate_instruction(
+        &mut self,
+        instruction: &Instruction,
+        context: &HashSet<Instruction>,
+    ) -> anyhow::Result<Location> {
+        let mut additional_context = HashSet::new();
+        additional_context.insert(instruction.clone());
+        let expanded_context = &context
+            .union(&additional_context)
+            .cloned()
+            .collect::<HashSet<Instruction>>();
+
         match instruction {
-            Absolute((x, y)) => (*x, *y),
+            Absolute((x, y)) => Ok((*x, *y)),
             Relative((x_off, y_off), label) => {
-                let (x, y) = self.compute_location(label.clone());
-                (x + x_off, y + y_off)
+                // Doing some evil things with clone here.
+                let (x, y) = self.compute_location(label.clone(), expanded_context)?;
+                Ok((x + x_off, y + y_off))
             }
             Between(v, w) => {
-                let (x_v, y_v) = self.compute_location(v.clone());
-                let (x_w, y_w) = self.compute_location(w.clone());
+                let (x_v, y_v) = self.compute_location(v.clone(), expanded_context)?;
+                let (x_w, y_w) = self.compute_location(w.clone(), expanded_context)?;
 
-                ((x_v + x_w) / 2, (y_v + y_w) / 2)
+                Ok(((x_v + x_w) / 2, (y_v + y_w) / 2))
             }
         }
     }
 
-    fn compute_location(&mut self, label: String) -> Location {
+    fn compute_location(
+        &mut self,
+        label: String,
+        context: &HashSet<Instruction>,
+    ) -> anyhow::Result<Location> {
+        println!("\n\nTrying to compute: {}", label);
+        println!("Current context:\n{{");
+        for x in context {
+            println!("\t{:?},", *x);
+        }
+        println!("}}");
+
         // If we've already computed this location, just fetch it
         if let Some(cached_loc) = self.location_cache.get(&label) {
-            return *cached_loc;
+            return Ok(*cached_loc);
         }
 
         // Otherwise, we need to compute the value, cache it, and return it.
-        let instruction = (*self.instructions.get(&label).unwrap()).clone();
+        let instructions = self
+            .instructions
+            .get(&label)
+            .context("No instructions found for this label")?;
+        // In order to prevent loops, the only valid instructions are those we haven't already
+        // started trying to compute.
+        let instructions = instructions - context;
 
-        let location = self.evaluate_instruction(&instruction);
+        // If we're out of instructions that could compute this label, report failure
+        if instructions.is_empty() {
+            bail!("No valid instructions remain in this context.")
+        }
 
-        self.location_cache.insert(label, location);
+        // We have some candidate instructions left.
+        // For each one, let's try to evaluate the instruction in the same context.
+        //
+        // todo: Prefer "Absolute" instructions, then "Relative", then "Between"
+        for instruction in instructions {
+            println!("Next instruction: {:?}", instruction);
+            // If the current computation path resolves, cache the value and return it.
+            if let Ok(location) = self.evaluate_instruction(&instruction, context) {
+                self.location_cache.insert(label, location);
+                return Ok(location);
+            } else {
+                println!("Instruction {:?} was a failing branch", instruction);
+            }
+        }
 
-        location
+        println!("Could not compute {}", label);
+        bail!("All computation paths are infeasible.")
     }
 }
 
@@ -165,7 +246,9 @@ fn solve(input: String, _parameters: Parameters) -> anyhow::Result<Location> {
         println!("{}: {:?}", label, instruction);
     }
 
-    Ok(location_manager.compute_location(_parameters.target_label.parse().unwrap()))
+    let initial_context = HashSet::new();
+
+    location_manager.compute_location(_parameters.target_label.parse().unwrap(), &initial_context)
 }
 
 type OutputType = Location;
