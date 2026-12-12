@@ -127,6 +127,7 @@ fn parse_input(
 ) -> anyhow::Result<(Vec<Node>, Option<(Vec<Placement>, LightID)>)> {
 
     let mut input_parts = input.split(";\n");
+    let mut input_parts = input.split("|\n");
     let graph_input = input_parts.next().context("Input should be nonempty.")?;
     let graph = parse_graph(graph_input)?;
 
