@@ -530,7 +530,26 @@ fn solve(input: String, parameters: Parameters) -> anyhow::Result<OutputType> {
         }
         // In part 2, we need to return the coordinates of a target light given orientation info
         ProblemPart::Two => {
-            bail!("Unimplemented!")
+            let (light_placements, target_id) = parsed.1.unwrap();
+            // println!("Assigning arbitrary coordinates.");
+            assign_arbitrary_coordinates(&mut graph);
+            // println!("Graph after marking coordinates:");
+            // for node_index in 0..graph.len() {
+            //     println!("{}: {:?}", node_index + 1, graph.get(node_index).unwrap());
+            // }
+            place_grid(&mut graph, light_placements)?;
+            // println!("Graph after correcting placement:");
+            // for node_index in 0..graph.len() {
+            //     println!("{}: {:?}", node_index + 1, graph.get(node_index).unwrap());
+            // }
+
+            let (x, y) = graph
+                .get(target_id - 1)
+                .context("Invalid target ID")?
+                .coordinates
+                .context("Missing coordinates!")?;
+            Ok(Coordinate(x, y))
+            // bail!("Unimplemented!")
             //Ok(Coordinate(12, 22))
         }
     }
