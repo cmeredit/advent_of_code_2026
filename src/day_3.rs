@@ -155,3 +155,4 @@ fn solve(input: String, parameters: Parameters) -> anyhow::Result<usize> {
 }
 
 problem!(3);
+type OutputType = usize;

@@ -47,3 +47,4 @@ fn solve(input: String, parameters: Parameters) -> anyhow::Result<usize> {
 }
 
 problem!(1);
+type OutputType = usize;

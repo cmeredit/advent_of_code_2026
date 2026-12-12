@@ -258,6 +258,7 @@ fn solve(input: String, parameters: Parameters) -> anyhow::Result<usize> {
 }
 
 problem!(5);
+type OutputType = usize;
 
 #[cfg(test)]
 mod other_tests {

@@ -12,3 +12,4 @@ fn solve(input: String, parameters: Parameters) -> anyhow::Result<usize> {
 }
 
 problem!(7);
+type OutputType = usize;

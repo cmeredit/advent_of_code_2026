@@ -156,7 +156,7 @@ fn mark_edge_distances(graph: &mut [Node]) {
     }
 }
 
-fn solve(input: String, parameters: Parameters) -> anyhow::Result<usize> {
+fn solve(input: String, parameters: Parameters) -> anyhow::Result<OutputType> {
     let mut graph = parse_input(&input[..])?;
     mark_edge_distances(&mut graph);
 
@@ -175,7 +175,12 @@ fn solve(input: String, parameters: Parameters) -> anyhow::Result<usize> {
     }
 
     // Return the name of the node, not its index.
-    Ok(max_index + 1)
+    Ok(OutputType::ID(max_index + 1))
 }
 
 problem!(6);
+#[derive(Debug)]
+pub enum OutputType {
+    ID(usize),
+    Coordinate(usize, usize),
+}
