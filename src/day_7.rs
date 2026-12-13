@@ -182,31 +182,88 @@ impl LocationManager {
     fn evaluate_instruction(
         &mut self,
         instruction: &Instruction,
-        context: &HashSet<Instruction>,
+        context: (&HashSet<Instruction>, &HashSet<String>),
     ) -> anyhow::Result<Location> {
-        let mut additional_context = HashSet::new();
-        additional_context.insert(instruction.clone());
-        let expanded_context = &context
-            .union(&additional_context)
+        let mut additional_instruction_context = HashSet::new();
+        additional_instruction_context.insert(instruction.clone());
+        let expanded_instruction_context = &context
+            .0
+            .union(&additional_instruction_context)
             .cloned()
             .collect::<HashSet<Instruction>>();
+
+        let mut additional_label_context: HashSet<String> = HashSet::new();
 
         match instruction {
             Absolute((x, y)) => Ok((*x, *y)),
             Relative((x_off, y_off), label) => {
+                additional_label_context.insert(label.clone());
+                let expanded_label_context = &context
+                    .1
+                    .union(&additional_label_context)
+                    .cloned()
+                    .collect::<HashSet<String>>();
+
                 // Doing some evil things with clone here.
-                let (x, y) = self.compute_location(label.clone(), expanded_context)?;
+                let (x, y) = self.compute_location(
+                    label.clone(),
+                    (expanded_instruction_context, expanded_label_context),
+                )?;
                 Ok((x + x_off, y + y_off))
             }
             Between(v, w) => {
-                let (x_v, y_v) = self.compute_location(v.clone(), expanded_context)?;
-                let (x_w, y_w) = self.compute_location(w.clone(), expanded_context)?;
+                additional_label_context.insert(v.clone());
+                let expanded_label_context = &context
+                    .1
+                    .union(&additional_label_context)
+                    .cloned()
+                    .collect::<HashSet<String>>();
+
+                let (x_v, y_v) = self.compute_location(
+                    v.clone(),
+                    (expanded_instruction_context, expanded_label_context),
+                )?;
+
+                additional_label_context.clear();
+                additional_label_context.insert(w.clone());
+                let expanded_label_context = &context
+                    .1
+                    .union(&additional_label_context)
+                    .cloned()
+                    .collect::<HashSet<String>>();
+
+                let (x_w, y_w) = self.compute_location(
+                    w.clone(),
+                    (expanded_instruction_context, expanded_label_context),
+                )?;
 
                 Ok(((x_v + x_w) / 2, (y_v + y_w) / 2))
             }
             Extend(v, w) => {
-                let (x_v, y_v) = self.compute_location(v.clone(), expanded_context)?;
-                let (x_w, y_w) = self.compute_location(w.clone(), expanded_context)?;
+                additional_label_context.insert(v.clone());
+                let expanded_label_context = &context
+                    .1
+                    .union(&additional_label_context)
+                    .cloned()
+                    .collect::<HashSet<String>>();
+
+                let (x_v, y_v) = self.compute_location(
+                    v.clone(),
+                    (expanded_instruction_context, expanded_label_context),
+                )?;
+
+                additional_label_context.clear();
+                additional_label_context.insert(w.clone());
+                let expanded_label_context = &context
+                    .1
+                    .union(&additional_label_context)
+                    .cloned()
+                    .collect::<HashSet<String>>();
+
+                let (x_w, y_w) = self.compute_location(
+                    w.clone(),
+                    (expanded_instruction_context, expanded_label_context),
+                )?;
 
                 // Extend(v, w) = v + 2(w-v) = 2w - v
                 Ok((2 * x_w - x_v, 2 * y_w - y_v))
@@ -217,11 +274,16 @@ impl LocationManager {
     fn compute_location(
         &mut self,
         label: String,
-        context: &HashSet<Instruction>,
+        context: (&HashSet<Instruction>, &HashSet<String>),
     ) -> anyhow::Result<Location> {
         println!("\n\nTrying to compute: {}", label);
-        println!("Current context:\n{{");
-        for x in context {
+        println!("Current instructions context:\n{{");
+        for x in context.0 {
+            println!("\t{:?},", *x);
+        }
+        println!("}}");
+        println!("Current labels context:\n{{");
+        for x in context.1 {
             println!("\t{:?},", *x);
         }
         println!("}}");
@@ -238,7 +300,15 @@ impl LocationManager {
             .context("No instructions found for this label")?;
         // In order to prevent loops, the only valid instructions are those we haven't already
         // started trying to compute.
-        let instructions = instructions - context;
+        let instructions = instructions - context.0;
+
+        let instructions = instructions.iter().filter(|x1| {match *x1 {
+            Absolute(_) => {true}
+            Relative(_, other_label) => {!context.1.contains(other_label)}
+            Between(v, w) => {!context.1.contains(v) || !context.1.contains(w)}
+            Extend(v, w) => {!context.1.contains(v) || !context.1.contains(w)}
+        }
+        }).cloned().collect::<HashSet<Instruction>>();
 
         // If we're out of instructions that could compute this label, report failure
         if instructions.is_empty() {
@@ -273,9 +343,13 @@ fn solve(input: String, _parameters: Parameters) -> anyhow::Result<Location> {
         println!("{}: {:?}", label, instruction);
     }
 
-    let initial_context = HashSet::new();
+    let initial_instruction_context = HashSet::new();
+    let initial_label_context = HashSet::new();
 
-    location_manager.compute_location(_parameters.target_label.parse().unwrap(), &initial_context)
+    location_manager.compute_location(
+        _parameters.target_label.parse().unwrap(),
+        (&initial_instruction_context, &initial_label_context),
+    )
 }
 
 type OutputType = Location;
